@@ -8,7 +8,7 @@
     <a href="#quick-start"><img alt="Quick start" src="https://img.shields.io/badge/Quick%20start-CBFF28?style=for-the-badge"></a>
     <a href="VAY/spec/grammar.md"><img alt="Language reference" src="https://img.shields.io/badge/Language%20reference-252B35?style=for-the-badge"></a>
     <a href="VAY/examples/"><img alt="Examples" src="https://img.shields.io/badge/Examples-252B35?style=for-the-badge"></a>
-    <a href="README-fa.md"><img alt="Persian guide" src="https://img.shields.io/badge/Persian%20guide-252B35?style=for-the-badge"></a>
+    <a href="README-fa.md"><img alt="Persian README" src="https://img.shields.io/badge/Persian%20README-252B35?style=for-the-badge"></a>
   </p>
 
   <p><strong>0.22.0</strong> · In active development · <a href="LICENSE">MIT</a></p>
@@ -29,10 +29,10 @@ node cli.mjs build app.vay --target web --policy strict
 
 Open `dist/app.html` to try the starter counter. For a local preview with a stable browser origin, run `node cli.mjs run app.vay --policy strict`.
 
-The bundled [Hello World](VAY/examples/hello.vay) looks like this:
+Save this program as `hello.vay` to display a message.
 
 ~~~text
-@A.T{"سلام جهان"}
+@A.T{"Hello, world!"}
 ~~~
 
 ## What you can build
@@ -42,6 +42,18 @@ The bundled [Hello World](VAY/examples/hello.vay) looks like this:
 - Represent a program as source text, compiled `.vayb` binary or model tokens.
 
 The [project specification](VAY/docs/specification/VAY_PROJECT.md) covers companion files, project layouts and migration from earlier formats.
+
+## File extensions
+
+| Extension | Used for |
+| --- | --- |
+| `.vay` | Applications and components |
+| `.vayc` | Styles |
+| `.vays` | Scripts |
+| `.vaya` | Animation |
+| `.vaylib` | Component libraries |
+| `.vayjslib` | JavaScript libraries |
+| `.vayb` | Compiled binaries |
 
 ## Explore the source
 
@@ -54,6 +66,18 @@ The [project specification](VAY/docs/specification/VAY_PROJECT.md) covers compan
 | [Verification status](VAY/STATUS.md) | Test results and platform coverage |
 
 Run `npm test` from `VAY/` to verify the source.
+
+## Build the example player
+
+[Spindle](Spindle/) is a sample audio player. After installing dependencies, run these commands from `VAY/`.
+
+~~~sh
+cd ../Spindle
+node ../VAY/cli.mjs check spindle.vay --policy strict
+node ../VAY/cli.mjs build spindle.vay --target web --policy strict
+~~~
+
+Open `Spindle/dist/spindle.html` to try the web build.
 
 ## License
 
