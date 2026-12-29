@@ -1,0 +1,99 @@
+!vay
+> const db = new Promise((resolve,reject)=>{
+> const request=indexedDB.open("spindle-library",1);
+> request.onupgradeneeded=()=>request.result.createObjectStore("tracks",{keyPath:"id"});
+> request.onsuccess=()=>resolve(request.result);
+> request.onerror=()=>reject(request.error);
+> })
+af-job(mode, apply)
+co-connection = await db
+re new Promise((resolve,reject)=>{
+> const tx=connection.transaction("tracks",mode);
+> const request=apply(tx.objectStore("tracks"));
+> tx.oncomplete=()=>resolve(request.result);
+> tx.onabort=()=>reject(tx.error ?? request.error);
+> tx.onerror=()=>reject(tx.error ?? request.error);
+> })
+end
+ex-fn-readLocal(after)
+re job("readonly",store=>store.getAll(after===undefined?undefined:IDBKeyRange.lowerBound(after,true),2000))
+end
+ex-fn-writeLocal(track)
+re job("readwrite",store=>store.put(track))
+end
+ex-fn-getLocal(id)
+re job("readonly",store=>store.get(id))
+end
+ex-fn-removeLocal(id)
+re job("readwrite",store=>store.delete(id))
+end
+ex-fn-parseLyrics(input)
+le-order = 0
+co-timed = []
+co-lines = input.trim().split(/\r?\n/)
+co-offset = Number(input.match(/\[offset:([+-]?\d+)\]/i)?.[1] ?? 0)/1000
+each line in lines
+co-marks = [...line.matchAll(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/g)]
+co-text = line.replace(/^\s*(\[[^\]]+\]\s*)+/,"").trim()
+if !text
+do continue
+end
+each mark in marks
+co-time = Number(mark[1])*60+Number(mark[2])+Number("0."+(mark[3]??"0"))
+do timed.push({time:Math.max(0,time+offset),text,order:order++})
+end
+end
+if timed.length
+re timed.sort((a,b)=>a.time-b.time || a.order-b.order)
+end
+re lines.filter(line=>line.trim() && !/^\[[a-z]+:/i.test(line)).map(text=>({text,time:null}))
+end
+fn-id3Text(bytes)
+co-format = bytes[0]
+if format===1 || format===2
+re new TextDecoder(format===1?"utf-16":"utf-16be").decode(bytes.subarray(1)).replace(/\0.*$/s,"").trim()
+end
+re new TextDecoder(format===3?"utf-8":"windows-1252").decode(bytes.subarray(1)).replace(/\0.*$/s,"").trim()
+end
+ex-af-metadata(file)
+co-info = {title:file.name.replace(/\.[^.]+$/,""),artist:"Unknown artist",album:"Local files",genre:"",year:"",lyrics:""}
+co-raw = new Uint8Array(await file.slice(0,512*1024).arrayBuffer())
+co-decode = new TextDecoder()
+if raw.length<10 || decode.decode(raw.subarray(0,3))!=="ID3" || ![3,4].includes(raw[3]) || (raw[5]&192)
+re info
+end
+co-view = new DataView(raw.buffer)
+co-sync = start => ((raw[start]&127)<<21)|((raw[start+1]&127)<<14)|((raw[start+2]&127)<<7)|(raw[start+3]&127)
+co-end = Math.min(raw.length,10+sync(6))
+co-names = {TIT2:"title",TPE1:"artist",TALB:"album",TCON:"genre",TDRC:"year",TYER:"year"}
+le-index = 10
+> while(index+10<=end){
+co-tag = decode.decode(raw.subarray(index,index+4))
+co-size = raw[3]===4?sync(index+4):view.getUint32(index+4)
+if !/^[A-Z0-9]{4}$/.test(tag) || !size || index+10+size>end
+do break
+end
+co-data = raw.subarray(index+10,index+10+size)
+if Object.hasOwn(names,tag) && data.length
+do info[names[tag]]=id3Text(data).slice(0,300) || info[names[tag]]
+end
+if tag==="USLT" && data[0]===3
+co-textStart = data.indexOf(0,4)
+if textStart>=0
+do info.lyrics=decode.decode(data.subarray(textStart+1)).slice(0,30000)
+end
+end
+if tag==="APIC" && [0,3].includes(data[0]) && !info.artwork
+co-mimeEnd = data.indexOf(0,1)
+if mimeEnd>0
+co-mime = decode.decode(data.subarray(1,mimeEnd))
+co-descEnd = data.indexOf(0,mimeEnd+2)
+if descEnd>=0 && /^image\/(?:jpeg|png|webp)$/.test(mime)
+do info.artwork=new Blob([data.subarray(descEnd+1)],{type:mime})
+end
+end
+end
+do index+=10+size
+> }
+re info
+end

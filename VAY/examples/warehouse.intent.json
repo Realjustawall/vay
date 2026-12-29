@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "warehouse-demo",
+  "capabilities": ["local-storage"],
+  "resources": [
+    {"id": "inventory", "text": "Inventory"},
+    {"id": "tasks", "text": "Tasks"},
+    {"id": "stock", "text": "Units in stock"},
+    {"id": "receive", "text": "Receive 3"},
+    {"id": "ship", "text": "Ship 2"},
+    {"id": "heading", "text": "Stock movements"}
+  ],
+  "entities": [
+    {"id": "units", "kind": "stock", "slot": 0, "initial": 2},
+    {"id": "work", "kind": "tasks", "slot": 1}
+  ],
+  "actions": [
+    {"id": "receive", "kind": "receive", "entity": "units", "amount": 3, "label": "receive"},
+    {"id": "ship", "kind": "ship", "entity": "units", "amount": 2, "label": "ship"}
+  ],
+  "queries": [
+    {"id": "units", "kind": "stock", "entity": "units", "label": "stock"},
+    {"id": "work", "kind": "tasks", "entity": "work"}
+  ],
+  "views": [
+    {"label": "inventory", "items": [
+      {"kind": "heading", "ref": "heading"},
+      {"kind": "query", "ref": "units"},
+      {"kind": "action", "ref": "receive"},
+      {"kind": "action", "ref": "ship"}
+    ]},
+    {"label": "tasks", "items": [{"kind": "query", "ref": "work"}]}
+  ]
+}

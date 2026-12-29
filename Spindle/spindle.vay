@@ -1,0 +1,47 @@
+@A.A{"spindle-local-audio"}Ln{"en-us",0}Th{20,1,1,2}Cn{}
+Ys{"./sleeve.vayc"}Ya{"./motion.vaya"}Yj{"./spindle.vays"}
+Ad{"assets/glass.mp3","Still Glass","Needle Sessions","Ambient","assets/glass.webp"}
+Ad{"assets/relay.mp3","Soft Relay","Needle Sessions","Broken beat","assets/relay.webp"}
+Ad{"assets/floor.mp3","Cobalt Floor","Needle Sessions","Ambient jazz","assets/floor.webp"}
+Bx{"header","mast"}
+ Bx{"div","brand"}Ix{"brand-icon","lucide:disc-3",""}El{"strong","","Spindle"}Bx{"div","history-actions"}Bi{"go-back","Go back","lucide:chevron-left",0}Bi{"go-forward","Go forward","lucide:chevron-right",0}Ge{}Ge{}
+ Bx{"div","mast-search"}Ix{"","lucide:search",""}Fd{"search","search","Search library",""}Bi{"clear","Clear search","lucide:x",0}Ge{}
+ Bx{"div","mast-actions"}Bi{"import","Import audio","lucide:plus",1}Bi{"settings","Settings","lucide:settings-2",0}Ge{}
+Ge{}
+Bx{"div","shell"}
+ Bx{"aside","side"}Bx{"nav","navigation"}
+ El{"h2","nav-title","Collection"}
+ Bi{"home nav","Listen now","lucide:headphones",1}Bi{"library nav","All tracks","lucide:library",1}Bi{"albums nav","Albums","lucide:disc",1}Bi{"artists nav","Artists","lucide:mic-2",1}Bi{"favorites nav","Favorites","lucide:heart",1}Bi{"history nav","Recently played","lucide:history",1}
+ Ge{}
+ Bx{"div","playlist-head"}El{"h2","playlist-label","Playlists"}Bi{"add-list","Create playlist","lucide:plus",0}Ge{}
+ Ot{"lists","Saved playlists"}Ot{"side-grip","Resize library sidebar"}Ge{}
+ Bx{"div","content"}
+  Bx{"section","home-view"}
+   Bx{"header","hero"}
+    Bx{"div","hero-copy"}El{"p","release-label","SPINDLE SELECTS"}El{"h1","feature-title","Late Circuit"}El{"p","feature-desc","Three instrumental cuts for the quiet end of the night."}Bi{"play-release","Play release","lucide:play",1}Ge{}
+    Bx{"div","hero-art"}Ge{}
+   Ge{}
+   Bx{"section","shelf"}Bx{"header","section-heading"}Bx{"div","section-text"}El{"h2","sleeve-title","In rotation"}El{"p","sleeve-desc","From your collection"}Ge{}Bu{"see-all","View all tracks"}Ge{}Ot{"cards","Featured tracks"}Ge{}
+  Ge{}
+  Bx{"section","results"}Ot{"collection-details","Collection details"}Bx{"header","section-heading"}Bx{"div","section-text"}El{"h2","view-title","All tracks"}El{"p","view-count",""}Ge{}Bx{"div","view-tools"}Io{"manage-list","Edit playlist","list"}Bi{"sort","Sort tracks","lucide:arrow-down-up",0}Ge{}Ge{}
+  Bx{"div","row-head"}El{"span","number-head","#"}El{"span","track-label","Track"}El{"span","artist-head","Artist"}Ix{"time-head","lucide:clock-3",""}El{"span","",""}Ge{}
+  Ot{"tracks","Track results"}Ot{"groups","Albums and artists"}Ge{}
+ Ge{}
+ Bx{"aside","detail"}Bx{"header","drawer-head"}El{"h2","drawer-title","Now playing"}Bi{"close-detail","Close panel","lucide:x",0}Ge{}Ot{"drawer-body","Playback panel"}Ot{"detail-grip","Resize playback panel"}Ge{}
+Ge{}
+Bx{"footer","dock"}
+ Bx{"div","dock-track"}Ot{"cover","Current artwork"}Bx{"div","sock"}El{"strong","now-title","Still Glass"}El{"span","now-artist","Needle Sessions"}Ge{}Bi{"like","Favorite current track","lucide:heart",0}Ge{}
+ Bx{"div","transport"}Bx{"div","transport-actions"}
+  Bi{"shuffle","Shuffle","lucide:shuffle",0}Bi{"prev","Previous track","lucide:skip-back",0}Bi{"play play-icon","Play","lucide:play",0}Bi{"pause play-icon","Pause","lucide:pause",0}Bi{"next","Next track","lucide:skip-forward",0}Bi{"repeat","Repeat","lucide:repeat",0}Ge{}
+  Bx{"div","timeline"}El{"span","elapsed","0:00"}Fd{"range","seek","Playback position","0"}El{"span","duration","0:00"}Ge{}
+ Ge{}
+ Bx{"div","dock-tools"}Bi{"mode-now","Now playing","lucide:panel-right",0}Bi{"mode-lyrics","Lyrics","lucide:mic-vocal",0}Bi{"mode-queue","Queue","lucide:list-music",0}Bi{"mute","Mute","lucide:volume-2",0}Fd{"range","volume","Volume","0.8"}Ge{}
+Ge{}
+El{"p","status",""}Bx{"div","icon-kit"}Ix{"ellipsis-glyph","lucide:ellipsis",""}Ge{}
+Id{"settings-dialog","settings","Settings","center"}
+ Bx{"div","dialog-content"}Ot{"settings-fields","Playback and library settings"}Ge{}
+Ge{}
+Id{"playlist-dialog","list","Playlist","center"}
+ Bx{"div","dialog-content"}Fd{"text","list-name","Playlist name",""}Bx{"div","dialog-actions"}Bu{"save-list","Save playlist"}Bu{"delete-list","Delete playlist"}Ge{}Ge{}
+Ge{}
+Id{"track-dialog","track","Track options","center"}Bx{"div","dialog-content"}Ot{"track-options","Track actions"}Ge{}Ge{}

@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {readFile} from 'node:fs/promises';
+import {createServer} from 'node:http';
+import test from 'node:test';
+import {chromium} from 'playwright-core';
+import {web} from '../src/build.mjs';
+import {parse} from '../src/language.mjs';
+
+test('Fieldwork renders offline fonts, keyboard tabs, persistent tasks and CSV controls', {timeout: 65_000}, async t => {
+  const source = await readFile(new URL('../examples/fieldwork.vay', import.meta.url), 'utf8');
+  const content = await web(parse(source));
+  const csv = 'Station,Volume\nNorth,22\nSouth,16\n';
+  const server = createServer(({url}, response) => {
+    if (url === '/') response.writeHead(200, {'Content-Type': 'text/html; charset=utf-8'}).end(content);
+    else if (url === '/readings.csv') response.writeHead(200, {'Content-Type': 'text/csv'}).end(csv);
+    else response.writeHead(204).end();
+  });
+  const ready = once(server, 'listening');
+  server.listen(0, '127.0.0.1');
+  await ready;
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const url = 'http://127.0.0.1:' + server.address().port;
+  const browser = await chromium.launch({executablePath: process.env.XNY_BROWSER, headless: true});
+  t.after(() => browser.close());
+  const page = await browser.newPage({viewport: {width: 1310, height: 900}});
+  const failures = [];
+  page.on('pageerror', error => failures.push(error.message));
+  page.on('console', message => { if (message.type() === 'error') failures.push(message.text()); });
+  const requested = [];
+  page.on('request', request => requested.push(request.url()));
+  await page.goto(url);
+  await page.getByRole('heading', {name: 'مسیر', exact: true}).waitFor();
+  assert.equal(await page.evaluate(async () => (await document.fonts.load('600 18px "XNY Text"', 'پیش‌بینی بازدید')).length > 0), true);
+  assert.equal(await page.locator('main').getAttribute('data-xny-font'), 'estedad');
+  assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
+  const first = page.getByRole('tab', {name: 'پیش‌بینی', exact: true});
+  const followup = page.getByRole('tab', {name: 'پیگیری بازدید', exact: true});
+  const analysis = page.getByRole('tab', {name: 'تحلیل فایل', exact: true});
+  assert.equal(await first.getAttribute('aria-selected'), 'true');
+  await first.focus();
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await followup.getAttribute('aria-selected'), 'true');
+  await page.getByLabel('Task', {exact: true}).fill('بازبینی مسیر شمال');
+  await page.getByRole('button', {name: 'Add', exact: true}).click();
+  await page.reload();
+  await followup.click();
+  await page.getByRole('checkbox', {name: 'بازبینی مسیر شمال'}).waitFor();
+  await page.keyboard.press('End');
+  assert.equal(await analysis.getAttribute('aria-selected'), 'true');
+  const link = page.getByRole('link', {name: 'فایل نمونهٔ قرائت‌ها', exact: true});
+  assert.equal(await link.getAttribute('href'), './readings.csv');
+  await page.locator('input[accept=".csv,text/csv"]').setInputFiles({name: 'readings.csv', mimeType: 'text/csv', buffer: Buffer.from(csv)});
+  await page.getByText('2 of 2 rows', {exact: true}).waitFor();
+  await page.keyboard.press('Tab');
+  await first.click();
+  await page.getByLabel('آمادگی فعلی، درصد', {exact: true}).fill('90');
+  await page.getByRole('group', {name: 'آمادگی برآوردی، درصد'}).getByText('97', {exact: true}).waitFor();
+  for (const width of [390, 768, 1310]) {
+    await page.setViewportSize({width, height: 900});
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  }
+  assert.deepEqual(failures, []);
+  assert.ok(requested.every(uri => uri.startsWith(url) || /^(blob:|data:)/.test(uri)));
+});

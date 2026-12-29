@@ -1,0 +1,221 @@
+{
+  "version": 1,
+  "id": "ledger",
+  "capabilities": [
+    "local-storage"
+  ],
+  "resources": [
+    {
+      "id": "savings",
+      "text": "Savings"
+    },
+    {
+      "id": "calculator",
+      "text": "Calculator"
+    },
+    {
+      "id": "tasks",
+      "text": "Tasks"
+    },
+    {
+      "id": "tasks-title",
+      "text": "Money tasks"
+    },
+    {
+      "id": "calc-title",
+      "text": "Exact calculator"
+    },
+    {
+      "id": "balance",
+      "text": "Saved balance"
+    },
+    {
+      "id": "amount",
+      "text": "Amount"
+    },
+    {
+      "id": "deposit",
+      "text": "Deposit"
+    },
+    {
+      "id": "withdraw",
+      "text": "Withdraw"
+    },
+    {
+      "id": "first",
+      "text": "First amount"
+    },
+    {
+      "id": "second",
+      "text": "Second amount"
+    },
+    {
+      "id": "result",
+      "text": "Exact result"
+    },
+    {
+      "id": "history",
+      "text": "History"
+    },
+    {
+      "id": "activity",
+      "text": "Balance activity"
+    }
+  ],
+  "entities": [
+    {
+      "id": "balance",
+      "kind": "savings",
+      "slot": 0,
+      "initial": 2500
+    },
+    {
+      "id": "tasks",
+      "kind": "tasks",
+      "slot": 1
+    }
+  ],
+  "inputs": [
+    {
+      "id": "amount",
+      "initial": 0,
+      "label": "amount"
+    },
+    {
+      "id": "left",
+      "initial": 10,
+      "label": "first"
+    },
+    {
+      "id": "right",
+      "initial": 20,
+      "label": "second"
+    }
+  ],
+  "actions": [
+    {
+      "id": "deposit",
+      "kind": "deposit",
+      "entity": "balance",
+      "input": "amount",
+      "label": "deposit"
+    },
+    {
+      "id": "withdraw",
+      "kind": "withdraw",
+      "entity": "balance",
+      "input": "amount",
+      "label": "withdraw"
+    }
+  ],
+  "queries": [
+    {
+      "id": "balance",
+      "kind": "savings",
+      "entity": "balance",
+      "label": "balance"
+    },
+    {
+      "id": "tasks",
+      "kind": "tasks",
+      "entity": "tasks"
+    },
+    {
+      "id": "history",
+      "kind": "history",
+      "entity": "balance",
+      "label": "activity"
+    }
+  ],
+  "calculations": [
+    {
+      "id": "calculator",
+      "left": "left",
+      "right": "right",
+      "result": 0,
+      "label": "result",
+      "operations": [
+        "add",
+        "subtract",
+        "multiply",
+        "divide"
+      ]
+    }
+  ],
+  "views": [
+    {
+      "label": "savings",
+      "items": [
+        {
+          "kind": "heading",
+          "ref": "savings"
+        },
+        {
+          "kind": "query",
+          "ref": "balance"
+        },
+        {
+          "kind": "input",
+          "ref": "amount"
+        },
+        {
+          "kind": "action",
+          "ref": "deposit"
+        },
+        {
+          "kind": "action",
+          "ref": "withdraw"
+        },
+        {
+          "kind": "debug"
+        }
+      ]
+    },
+    {
+      "label": "calculator",
+      "items": [
+        {
+          "kind": "heading",
+          "ref": "calc-title"
+        },
+        {
+          "kind": "input",
+          "ref": "left"
+        },
+        {
+          "kind": "input",
+          "ref": "right"
+        },
+        {
+          "kind": "calculation",
+          "ref": "calculator"
+        },
+        {
+          "kind": "debug"
+        }
+      ]
+    },
+    {
+      "label": "tasks",
+      "items": [
+        {
+          "kind": "heading",
+          "ref": "tasks-title"
+        },
+        {
+          "kind": "query",
+          "ref": "tasks"
+        }
+      ]
+    },
+    {
+      "label": "history",
+      "items": [
+        {
+          "kind": "query",
+          "ref": "history"
+        }
+      ]
+    }
+  ]
+}

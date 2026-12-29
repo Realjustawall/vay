@@ -1,0 +1,8 @@
+[
+  {"function": 0, "input": -20, "value": 8},
+  {"function": 0, "input": 0, "value": 8},
+  {"function": 0, "input": 48, "value": 68},
+  {"function": 0, "input": 56, "value": 78},
+  {"function": 1, "input": 78, "value": 22},
+  {"function": 1, "input": 110, "value": 0}
+]

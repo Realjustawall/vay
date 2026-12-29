@@ -1,0 +1,899 @@
+!vay
+use ready find from ui
+use mountVirtual from virtual
+use deckCatalog from deck
+use metadata readLocal writeLocal getLocal removeLocal parseLyrics from "./library.vays"
+co-root = await ready()
+co-at = find
+co-catalog = deckCatalog(root).tracks
+co-samples = catalog.map(track=>({...track,album:"Late Circuit",duration:24}))
+co-tracks = new Map(samples.map(track=>[track.id,track]))
+co-key = "spindle:1"
+le-prefs = {}
+do try{prefs=JSON.parse(localStorage.getItem(key))??{}}catch{}
+co-favorites = new Set(prefs.favorites??[])
+co-lists = new Map(prefs.lists??[])
+co-counts = new Map(prefs.counts??[])
+co-lyrics = new Map(prefs.lyrics??[])
+co-searches = new Set(prefs.searches??[])
+le-history = prefs.history??[]
+le-queue = prefs.queue??[]
+le-played = []
+le-shuffled = []
+le-lang = prefs.lang==="fa"?"fa":"en"
+le-view = "home"
+le-query = ""
+le-group = ""
+le-sort = prefs.sort??0
+le-current = null
+le-panel = ""
+le-repeat = prefs.repeat??0
+le-shuffle = prefs.shuffle??false
+le-resume = prefs.bookmark??null
+le-activeList = ""
+le-rendered = []
+le-searchTimer = 0
+le-messageTimer = 0
+le-sleepTimer = 0
+le-rate = prefs.rate??1
+le-playRequest = 0
+le-playingContext = []
+le-dragIndex = -1
+le-lastSaved = 0
+le-crossfade = prefs.crossfade??0
+le-bass = prefs.bass??0
+le-gain = Math.min(1,Math.max(0,prefs.volume??.8))
+le-muted = false
+le-pipeline = null
+le-lyricNodes = []
+le-lyricIndex = -1
+le-lyricsFlow = null
+le-fading = false
+le-routeIndex = -1
+co-routes = []
+le-audio = new Audio()
+do audio.preload="metadata"
+le-fader = new Audio()
+co-nav = ["home","library","albums","artists","favorites","history"]
+> const labels = {
+> "Go back":"عقب","Go forward":"جلو","Resize library sidebar":"تغییر عرض کتابخانه","Resize playback panel":"تغییر عرض پنل پخش","Search library":"جست‌وجو در کتابخانه","Clear search":"پاک کردن جست‌وجو","Import audio":"افزودن فایل صوتی","Settings":"تنظیمات","Collection":"مجموعه","Listen now":"اکنون گوش کن","All tracks":"همهٔ قطعه‌ها","Albums":"آلبوم‌ها","Artists":"هنرمندان","Favorites":"علاقه‌مندی‌ها","Recently played":"پخش‌های اخیر","Playlists":"فهرست‌های پخش","Create playlist":"ساخت فهرست پخش","SPINDLE SELECTS":"منتخب اسپایندل","Late Circuit":"مدار شب","Three instrumental cuts for the quiet end of the night.":"سه قطعهٔ بی‌کلام برای پایان آرام شب.","Play release":"پخش مجموعه","In rotation":"در گردش","From your collection":"از مجموعهٔ تو","View all tracks":"نمایش همهٔ قطعه‌ها","Edit playlist":"ویرایش فهرست پخش","Sort tracks":"مرتب‌سازی قطعه‌ها","Track":"قطعه","Artist":"هنرمند","Now playing":"در حال پخش","Close panel":"بستن پنل","Favorite current track":"علاقه‌مندی قطعه","Shuffle":"پخش درهم","Previous track":"قطعهٔ قبلی","Play":"پخش","Pause":"مکث","Next track":"قطعهٔ بعدی","Repeat":"تکرار","Playback position":"موقعیت پخش","Lyrics":"متن ترانه","Queue":"صف پخش","Mute":"بی‌صدا","Volume":"بلندی صدا","Playlist":"فهرست پخش","Playlist name":"نام فهرست پخش","Save playlist":"ذخیرهٔ فهرست","Delete playlist":"حذف فهرست","Track options":"گزینه‌های قطعه","Search":"جست‌وجو","Recent searches":"جست‌وجوهای اخیر","Clear search history":"حذف تاریخچهٔ جست‌وجو","No matches":"نتیجه‌ای پیدا نشد","Language":"زبان","Playback speed":"سرعت پخش","Crossfade":"هم‌پوشانی پخش","Bass boost":"تقویت بم","Sleep timer":"زمان‌سنج خواب","Choose folder":"انتخاب پوشه","Back up collections":"پشتیبان‌گیری مجموعه‌ها","Restore collections":"بازیابی مجموعه‌ها","Clear queue":"پاک کردن صف","Play next":"پخش در نوبت بعد","Add to queue":"افزودن به صف","Remove":"حذف","Move up":"بالاتر","Move down":"پایین‌تر","Edit lyrics":"ویرایش متن ترانه","Save lyrics":"ذخیرهٔ متن ترانه","Import lyrics":"وارد کردن متن ترانه","Fullscreen":"تمام‌صفحه","Exit fullscreen":"خروج از تمام‌صفحه","Add to playlist":"افزودن به فهرست","Go to album":"رفتن به آلبوم","Go to artist":"رفتن به هنرمند","Rename track":"تغییر نام قطعه","Copy information":"کپی اطلاعات","Delete local track":"حذف فایل از کتابخانه","Remove from playlist":"حذف از فهرست پخش","No queued tracks":"صف پخش خالی است","No lyrics available":"متن ترانه در دسترس نیست","Resume":"ادامه","Cancel":"انصراف","Output device":"خروجی صدا","Show more":"نمایش بیشتر","Most played":"پربازدیدترین قطعه‌ها","Never played":"قطعه‌های پخش‌نشده","Imported audio":"فایل‌های واردشده","Folder":"پوشه","Local files":"فایل‌های محلی","Off":"خاموش","Added to queue":"به صف اضافه شد","Storage unavailable":"ذخیره‌سازی در دسترس نیست","Nothing to play":"قطعه‌ای برای پخش نیست","Playback failed":"پخش ناموفق بود","Unmute":"وصل صدا","No tracks":"قطعه‌ای موجود نیست"
+> }
+co-translations = new Map()
+fn-t(text)
+re lang==="fa" ? labels[text]??text : text
+end
+fn-num(value)
+re new Intl.NumberFormat(lang==="fa"?"fa-IR":"en-US").format(value)
+end
+fn-time(value)
+co-s = Math.max(0,Math.floor(value||0))
+co-text = Math.floor(s/60)+":"+String(s%60).padStart(2,"0")
+re lang==="fa"?text.replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]):text
+end
+fn-node(tag,cls,text="")
+co-el = document.createElement(tag)
+do el.className=cls
+do el.textContent=text
+re el
+end
+fn-icon(name)
+re at(name).querySelector(".xny-design-icon,svg")?.cloneNode(true)
+end
+fn-btn(label,action,glyph="",cls="")
+co-el = node("button",cls,glyph?"":t(label))
+do el.type="button"; el.title=t(label); el.setAttribute("aria-label",t(label))
+if glyph
+co-svg = icon(glyph)
+if svg
+do el.append(svg)
+else
+do el.textContent=t(label)
+end
+end
+do el.addEventListener("click",action)
+re el
+end
+fn-text(name,value)
+do at(name).textContent=value
+end
+fn-press(name,flag)
+do at(name).setAttribute("aria-pressed",String(Boolean(flag)))
+end
+fn-label(el,value)
+do el.title=t(value); el.setAttribute("aria-label",t(value))
+end
+fn-image(track,cls)
+if !track.cover
+re node("span",cls)
+end
+co-img = node("img",cls)
+do img.alt=""; img.src=track.cover; img.decoding="async"; if(cls!=="drawer-art")img.loading="lazy"
+re img
+end
+fn-note(message)
+do text("status",t(message)); clearTimeout(messageTimer)
+do messageTimer=setTimeout(()=>text("status",""),4000)
+end
+fn-store()
+co-bookmark = current?{id:current,time:audio.currentTime||0}:resume
+do try{localStorage.setItem(key,JSON.stringify({favorites:[...favorites],lists:[...lists],counts:[...counts],lyrics:[...lyrics],searches:[...searches].slice(-30),history,queue,lang,sort,volume:gain,repeat,shuffle,rate,crossfade,bass,bookmark,"--rail-width":prefs["--rail-width"],"--detail-width":prefs["--detail-width"]}))}catch{}
+end
+fn-locate(id)
+re tracks.get(id)
+end
+fn-fold(value)
+re String(value??"").normalize("NFKC").toLowerCase().replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[\p{M}\u200c]/gu,"")
+end
+fn-bookmarkTrack(track)
+do track.key=fold([track.title,track.artist,track.album,track.genre,track.year,track.folder].join(" "))
+do tracks.set(track.id,track)
+end
+do samples.forEach(bookmarkTrack)
+fn-fav(id)
+if !id
+re
+end
+do favorites.has(id)?favorites.delete(id):favorites.add(id)
+do store(); refreshTransport(); if(view==="favorites") filter(); else virtual.invalidate()
+end
+fn-queueTrack(id,first=false)
+if !tracks.has(id)
+re
+end
+do first?queue.unshift(id):queue.push(id)
+do store(); renderPanel(); note("Added to queue")
+end
+fn-selectList(id)
+do activeList=id; navigate("playlist")
+end
+fn-dialog(name)
+re root.querySelector('dialog[data-xty-dialog="'+name+'"]')
+end
+fn-open(name)
+co-el = dialog(name)
+if el && !el.open
+do el.showModal()
+end
+end
+fn-close(name)
+do dialog(name)?.close()
+end
+fn-renderPlaylists()
+co-items = [...lists].map(([id,list])=>btn(list.name,()=>selectList(id),"","playlist-link"))
+do at("lists").replaceChildren(...items); at("add-list").hidden=false
+end
+fn-manage(create)
+if create
+do activeList=""
+end
+do at("list-name").value=lists.get(activeList)?.name??""; at("delete-list").hidden=!lists.has(activeList); open("list")
+end
+fn-listSave()
+co-name = at("list-name").value.trim().slice(0,80)
+if !name
+do at("list-name").focus()
+re
+end
+if !activeList || !lists.has(activeList)
+do activeList=crypto.randomUUID(); lists.set(activeList,{name,ids:[]})
+else
+do lists.get(activeList).name=name
+end
+do close("list"); store(); renderPlaylists(); selectList(activeList)
+end
+fn-listDelete()
+if lists.has(activeList) && confirm(t("Delete playlist")+"?")
+do lists.delete(activeList); activeList=""; close("list"); store(); renderPlaylists(); navigate("library")
+end
+end
+fn-countPlaying(id)
+do counts.set(id,(counts.get(id)??0)+1)
+do history=[id,...history.filter(next=>next!==id)].slice(0,1000)
+do renderShelf(); store()
+end
+fn-addGroup(kind,name)
+do group=name; navigate(kind==="album"?"album":"artist")
+end
+fn-navigate(page,clear=true,record=true)
+do view=page
+if clear && page!=="search"
+do query=""; at("search").value=""
+end
+do at("home-view").hidden=page!=="home"
+if record
+co-route = {page,query,group,activeList}
+if JSON.stringify(routes[routeIndex])!==JSON.stringify(route)
+do routes.splice(routeIndex+1); routes.push(route); routeIndex=routes.length-1
+end
+end
+do at("go-back").disabled=routeIndex<=0;at("go-forward").disabled=routeIndex>=routes.length-1
+do nav.forEach(name=>press(name,name===page)); filter()
+end
+fn-stepRoute(offset)
+co-index = routeIndex+offset
+if !routes[index]
+re
+end
+do routeIndex=index
+co-route = routes[index]
+do query=route.query; group=route.group; activeList=route.activeList; at("search").value=query; navigate(route.page,false,false)
+end
+fn-groupNames(field)
+co-groups = new Map()
+each track in tracks.values()
+co-value = track[field]
+if value
+co-entry = groups.get(value)
+if entry
+do entry.count++
+else
+do groups.set(value,{count:1,track})
+end
+end
+end
+re [...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],lang))
+end
+fn-groupCard(name,entry,type)
+co-card = btn(name,()=>addGroup(type,name),"","group-card")
+co-copy = node("span","group-copy")
+do copy.append(node("strong","card-title",name),node("span","card-label",num(entry.count)+(lang==="fa"?" قطعه":entry.count===1?" track":" tracks")))
+do card.replaceChildren(image(entry.track,type==="artist"?"group-cover artist-cover":"group-cover"),copy)
+re card
+end
+fn-filter()
+co-title = ({home:"All tracks",library:"All tracks",albums:"Albums",artists:"Artists",favorites:"Favorites",history:"Recently played",search:"Search",most:"Most played",never:"Never played",local:"Imported audio"})[view]
+do text("view-title",view==="playlist"?lists.get(activeList)?.name??t("Playlist"):["album","artist"].includes(view)?group:t(title??"All tracks"))
+do at("collection-details").replaceChildren(); at("manage-list").hidden=view!=="playlist"; at("sort").hidden=["albums","artists"].includes(view)
+co-groupView = view==="albums" || view==="artists"
+do at("groups").hidden=!groupView; at("row-head").hidden=groupView; at("tracks").hidden=groupView
+if groupView
+do ensureGroups()
+co-field = view==="albums"?"album":"artist"
+co-groups = groupNames(field)
+do groupItems=groups
+do groupKind=field
+do groupVirtual.setCount(groups.length); groupVirtual.invalidate()
+do text("view-count",num(groups.length))
+re
+end
+co-all = [...tracks.values()]
+le-result = all
+if view==="favorites"
+do result=[...favorites].map(locate).filter(Boolean)
+end
+if view==="history"
+do result=history.map(locate).filter(Boolean)
+end
+if view==="playlist"
+do result=(lists.get(activeList)?.ids??[]).map(locate).filter(Boolean)
+end
+if view==="album" || view==="artist"
+do result=all.filter(track=>track[view]===group)
+end
+if view==="most" || view==="never" || view==="local"
+do result=all.filter(track=>view==="local"?track.local:view==="most"?counts.has(track.id):!counts.has(track.id))
+end
+if view==="search"
+co-terms = fold(query).trim().split(/\s+/).filter(Boolean)
+do result=terms.length?all.filter(track=>terms.every(term=>track.key.includes(term))):[]
+do at("groups").hidden=terms.length>0; at("row-head").hidden=terms.length===0; at("tracks").hidden=terms.length===0
+if !terms.length
+do groupVirtual.dispose(); groupsMounted=false; at("groups").replaceChildren(...[...searches].reverse().map(term=>btn(term,()=>setSearch(term),"","group-card")))
+do at("groups").prepend(node("strong","recent-label",t("Recent searches")),btn("Clear search history",()=>{searches.clear(); store(); filter()}))
+else
+do ensureGroups()
+end
+end
+if view==="most"
+do result=[...result].sort((a,b)=>(counts.get(b.id)??0)-(counts.get(a.id)??0))
+else
+if sort===1
+do result=[...result].sort((a,b)=>a.title.localeCompare(b.title,lang))
+end
+if sort===2
+do result=[...result].sort((a,b)=>(b.added??0)-(a.added??0))
+end
+end
+do rendered=result
+if ["artist","album","playlist"].includes(view) && result.length
+do renderCollection(result)
+end
+do text("view-count",result.length?num(result.length)+(lang==="fa"?" قطعه":result.length===1?" track":" tracks"):t(view==="search"?"No matches":"No tracks"))
+do virtual.setCount(result.length); virtual.invalidate()
+end
+fn-renderCollection(items)
+co-first = items[0]
+co-header = node("div","collection-banner")
+co-copy = node("div","")
+co-title = node("h3","",view==="playlist"?lists.get(activeList)?.name:group)
+co-label = view==="album"?"Albums":view==="artist"?"Artists":"Playlists"
+co-total = items.reduce((sum,track)=>sum+(track.duration??0),0)
+do copy.append(node("p","card-label",t(label)),title,node("p","card-label",num(items.length)+(lang==="fa"?" قطعه":" tracks")+(total?" · "+time(total):"")),btn("Play",()=>playSelection(first.id,items),"play","collection-play"))
+do header.append(image(first,"collection-art"),copy); at("collection-details").append(header)
+end
+fn-trackRow(index)
+co-track = rendered[index]
+co-row = node("div","spindle-row")
+if !track
+re row
+end
+do row.dataset.current=String(track.id===current)
+co-info = node("div","track-main")
+co-copy = node("div","track-copy")
+do copy.append(node("strong","track-title",track.title),node("span","track-artist mobile-artist",track.artist))
+do info.append(image(track,"cover-small"),copy)
+co-actions = node("div","row-actions")
+co-save = btn("Favorite current track",()=>fav(track.id),"like")
+do save.setAttribute("aria-pressed",String(favorites.has(track.id)))
+do actions.append(save,btn("Track options",()=>trackOptions(track),"ellipsis-glyph"))
+do row.append(node("span","track-index",num(index+1)),info,node("span","track-artist track-artist-wide",track.artist),node("span","track-length",track.duration?time(track.duration):"—"),actions)
+do row.addEventListener("contextmenu",event=>{event.preventDefault();trackOptions(track)})
+re row
+end
+fn-renderShelf()
+co-selection = [...new Set([...history,...favorites,...samples.map(track=>track.id)])].map(locate).filter(Boolean).slice(0,3)
+do at("cards").replaceChildren(...selection.map(track=>sleeve(track,selection)))
+end
+fn-sleeve(track,selection)
+co-card = btn(track.title,()=>playSelection(track.id,selection),"","record-sleeve")
+co-copy = node("span","")
+do copy.append(node("span","card-title",track.title),node("span","card-label",track.artist))
+do card.replaceChildren(image(track,"sleeve-cover"),copy)
+re card
+end
+fn-source(track)
+if !track.local
+re Promise.resolve(track.src)
+end
+re getLocal(track.id).then(record=>record?.file?URL.createObjectURL(record.file):"")
+end
+co-mediaElements = [audio,fader]
+co-urls = new Map()
+fn-reset(media)
+do media.pause(); media.removeAttribute("src"); media.load()
+if urls.has(media)
+do URL.revokeObjectURL(urls.get(media)); urls.delete(media)
+end
+end
+fn-eq()
+if !pipeline
+co-context = new AudioContext()
+co-filter = context.createBiquadFilter()
+do filter.type="lowshelf"; filter.frequency.value=140; filter.connect(context.destination)
+each media in mediaElements
+do context.createMediaElementSource(media).connect(filter)
+end
+do pipeline={context,filter}
+end
+do pipeline.filter.gain.value=bass; pipeline.context.resume().catch(()=>{})
+end
+fn-level()
+do audio.volume=muted?0:gain; audio.muted=muted; fader.muted=muted
+end
+fn-syncClock()
+co-length = Number.isFinite(audio.duration)?audio.duration:current?tracks.get(current)?.duration??0:samples[0].duration
+do text("elapsed",time(audio.currentTime)); text("duration",time(length))
+do at("seek").max=length; at("seek").value=audio.currentTime
+if panel==="lyrics" && lyricNodes.length
+co-index = lyricNodes.findLastIndex(item=>item.time!==null && item.time<=audio.currentTime)
+if index!==lyricIndex
+do lyricNodes[lyricIndex]?.button.removeAttribute("aria-current")
+do lyricIndex=index
+if lyricNodes[index]
+co-line = lyricNodes[index].button
+do line.setAttribute("aria-current","true")
+do lyricsFlow.scrollTo({top:line.offsetTop-lyricsFlow.offsetTop-lyricsFlow.clientHeight*.35,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"})
+end
+end
+end
+end
+fn-refreshTransport()
+co-track = tracks.get(current)??samples[0]
+do text("now-title",track.title); text("now-artist",track.artist)
+if at("cover").dataset.track!==track.id
+do at("cover").replaceChildren(image(track,"")); at("cover").dataset.track=track.id
+end
+do at("play").hidden=!audio.paused; at("pause").hidden=audio.paused
+do press("like",favorites.has(track.id)); press("shuffle",shuffle); press("repeat",repeat>0); press("mute",muted)
+do label(at("mute"),muted?"Unmute":"Mute")
+do at("repeat").dataset.mode=String(repeat)
+do at("repeat").title=t("Repeat")+" · "+(repeat===2?"1":repeat===1?(lang==="fa"?"همه":"All"):t("Off"))
+do at("volume").value=gain; syncClock()
+end
+af-playTrack(id,start=true,position=0,overlap=0)
+co-track = tracks.get(id)
+if !track
+re false
+end
+co-ticket = ++playRequest
+le-src = ""
+do try{src=await source(track)}catch{}
+if ticket!==playRequest || !src
+if track.local && src
+do URL.revokeObjectURL(src)
+end
+if !src
+do note("Playback failed")
+end
+re false
+end
+co-old = audio
+co-target = overlap?fader:audio
+do reset(target)
+if overlap
+do audio=target; fader=old
+end
+do audio.src=src; audio.playbackRate=rate
+if track.local
+do urls.set(audio,src)
+end
+if position>0
+do audio.currentTime=position
+end
+do current=id; resume=null; level(); lastSaved=0
+if overlap
+do audio.volume=0
+end
+if start
+if bass!==0 || pipeline
+do try{eq()}catch{}
+end
+do try{await audio.play()}catch{if(ticket===playRequest){note("Playback failed");refreshTransport()}return false}
+if ticket!==playRequest
+re false
+end
+do countPlaying(id)
+end
+if overlap
+co-began = performance.now()
+co-outgoing = fader
+co-incoming = audio
+> const ramp = now=>{
+> if(ticket!==playRequest || outgoing===audio)return;
+> const amount=Math.max(0,Math.min(1,(now-began)/(overlap*1000)));
+> incoming.volume=muted?0:gain*amount;
+> outgoing.volume=muted?0:gain*(1-amount);
+> if(amount<1&&!incoming.paused)requestAnimationFrame(ramp); else{reset(outgoing);fading=false}
+> }
+do requestAnimationFrame(ramp)
+else
+do fading=false; reset(fader)
+end
+do refreshTransport(); virtual.invalidate(); renderPanel(); store()
+re true
+end
+fn-shuffleIds(ids)
+co-copy = ids.filter(id=>id!==current)
+> for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+re copy
+end
+fn-playSelection(id,collection)
+do playingContext=collection.map(track=>track.id); played=current&&current!==id?[current]:[]
+do shuffled=shuffleIds(playingContext.filter(other=>other!==id))
+do playTrack(id)
+end
+fn-nextId(auto,consume=false)
+if auto && repeat===2 && current
+re current
+end
+if queue.length
+re consume?queue.shift():queue[0]
+end
+co-context = playingContext.length?playingContext:[...tracks.keys()]
+if shuffle
+if consume && !shuffled.length && (repeat===1 || !auto)
+do shuffled=shuffleIds(context)
+end
+re shuffled.length?(consume?shuffled.shift():shuffled[0]):(repeat===1?current:null)
+end
+co-index = context.indexOf(current)+1
+re context[index]??(!auto || repeat===1?context[0]:null)
+end
+af-advance(auto=false,overlap=0)
+co-id = nextId(auto,true)
+if !id
+do refreshTransport(); store()
+re false
+end
+if current && current!==id
+do played.push(current)
+end
+re await playTrack(id,true,0,overlap)
+end
+fn-back()
+if audio.currentTime>3
+do audio.currentTime=0
+re
+end
+co-context = playingContext.length?playingContext:[...tracks.keys()]
+co-id = played.pop()??context[Math.max(0,context.indexOf(current)-1)]
+if id
+do playTrack(id)
+end
+end
+fn-toggle()
+if !current
+do playSelection(rendered[0]?.id??samples[0].id,rendered.length?rendered:samples)
+re
+end
+if !audio.paused
+do audio.pause(); reset(fader); fading=false; store()
+re
+end
+if audio.ended
+do audio.currentTime=0
+end
+if bass!==0 || pipeline
+do try{eq()}catch{}
+end
+do audio.play().catch(()=>note("Playback failed"))
+end
+fn-seekTo(value)
+if current && Number.isFinite(audio.duration)
+do audio.currentTime=Math.max(0,Math.min(audio.duration,value)); syncClock(); store()
+end
+end
+fn-recordTime(media)
+if media!==audio
+re
+end
+do syncClock()
+if Date.now()-lastSaved>3500 && current
+do lastSaved=Date.now(); store()
+end
+co-left = audio.duration-audio.currentTime
+if crossfade && !audio.paused && !fading && left>0.15 && left<=crossfade && nextId(true) && nextId(true)!==current
+do fading=true; advance(true,left).then(success=>{if(!success)fading=false})
+end
+end
+each media in mediaElements
+do media.addEventListener("timeupdate",()=>recordTime(media))
+do media.addEventListener("ended",()=>{if(media===audio&&!fading)advance(true)})
+do media.addEventListener("play",()=>{if(media===audio)refreshTransport()})
+do media.addEventListener("pause",()=>{if(media===audio){refreshTransport();store()}})
+do media.addEventListener("loadedmetadata",()=>{if(media===audio&&current&&Number.isFinite(audio.duration)){tracks.get(current).duration=audio.duration;syncClock();virtual.invalidate()}})
+end
+fn-openPanel(mode)
+do panel=panel===mode?"":mode
+do at("detail").hidden=!panel; renderPanel()
+end
+fn-queueRow(id,index,manual)
+co-track = tracks.get(id)
+if !track
+re node("div","")
+end
+co-row = node("div","queue-item")
+do row.dataset.queueIndex=String(index)
+do row.append(btn(track.title,()=>{if(manual){queue.splice(index,1);store()}playTrack(id)}))
+if manual
+do row.draggable=true
+do row.addEventListener("dragstart",event=>{dragIndex=index;event.dataTransfer.setData("text/plain",id);event.dataTransfer.effectAllowed="move"})
+do row.addEventListener("dragend",()=>{dragIndex=-1})
+do row.addEventListener("dragover",event=>{if(dragIndex>=0)event.preventDefault()})
+do row.addEventListener("drop",event=>{event.preventDefault();if(dragIndex>=0)moveQueue(dragIndex,index);dragIndex=-1})
+do row.append(btn("Move up",()=>moveQueue(index,index-1),"prev"),btn("Move down",()=>moveQueue(index,index+1),"next"),btn("Remove",()=>{queue.splice(index,1);store();renderPanel()},"clear"))
+end
+re row
+end
+fn-moveQueue(from,to)
+if from===to || from<0 || to<0 || from>=queue.length || to>=queue.length
+re
+end
+do queue.splice(to,0,queue.splice(from,1)[0]); store(); renderPanel()
+end
+fn-renderPanel()
+do ["now","lyrics","queue"].forEach(name=>press("mode-"+name,name===panel))
+if !panel
+re
+end
+do text("drawer-title",t(({now:"Now playing",lyrics:"Lyrics",queue:"Queue"})[panel]))
+co-body = at("drawer-body")
+co-track = tracks.get(current)??samples[0]
+do lyricNodes=[]; lyricIndex=-1; body.replaceChildren()
+if panel==="now"
+do body.append(image(track,"drawer-art"),node("h2","",track.title),node("p","card-label",track.artist+" · "+track.album),btn("Track options",()=>trackOptions(track)),btn("Go to album",()=>addGroup("album",track.album)),btn(document.fullscreenElement?"Exit fullscreen":"Fullscreen",()=>toggleFull()))
+end
+if panel==="queue"
+co-actions = node("div","queue-commands")
+do doQueuePanel(body,actions,track)
+end
+if panel==="lyrics"
+do renderLyrics(body,track)
+end
+end
+fn-doQueuePanel(body,actions,track)
+do actions.append(btn("Clear queue",()=>{queue=[];store();renderPanel()}))
+do body.append(node("strong","",track.title),actions)
+if queue.length
+do body.append(...queue.slice(0,250).map((id,index)=>queueRow(id,index,true)))
+else
+co-upcoming = playingContext.slice(Math.max(0,playingContext.indexOf(current)+1),Math.max(0,playingContext.indexOf(current)+1)+20)
+do body.append(...(upcoming.length?upcoming.map((id,index)=>queueRow(id,index,false)):[node("p","",t("No queued tracks"))]))
+end
+end
+fn-renderLyrics(body,track)
+do lyricsFlow=node("div","lyrics-flow")
+co-known = lyrics.get(track.id)??track.lyrics??""
+do lyricNodes=parseLyrics(known).map(line=>({...line,button:line.time===null?node("p","",line.text):btn(line.text,()=>seekTo(line.time))}))
+do lyricsFlow.append(...(lyricNodes.length?lyricNodes.map(item=>item.button):[node("p","",t("No lyrics available"))]))
+co-tools = node("div","queue-commands")
+do tools.append(btn("Edit lyrics",()=>showLyricEditor(track,body,known)),btn("Import lyrics",()=>pickLyrics(track)),btn(document.fullscreenElement?"Exit fullscreen":"Fullscreen",()=>toggleFull()))
+do body.append(node("strong","",track.title),lyricsFlow,tools); syncClock()
+end
+fn-showLyricEditor(track,body,value)
+co-editor = node("textarea","lyrics-editor")
+do editor.value=value; editor.setAttribute("aria-label",t("Lyrics"))
+do body.append(editor,btn("Save lyrics",()=>{lyrics.set(track.id,editor.value.slice(0,30000));store();renderPanel()})); editor.focus()
+end
+fn-pickLyrics(track)
+co-picker = node("input","")
+do picker.type="file"; picker.accept=".lrc,.txt"
+do picker.addEventListener("change",async()=>{if(picker.files[0]&&picker.files[0].size<256000){lyrics.set(track.id,(await picker.files[0].text()).slice(0,30000));store();renderPanel()}})
+do picker.click()
+end
+fn-toggleFull()
+do (document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen())?.catch(()=>{})
+end
+af-trackOptions(track)
+co-container = at("track-options")
+do container.replaceChildren(node("strong","",track.title),btn("Play",()=>{close("track");playSelection(track.id,rendered.some(item=>item.id===track.id)?rendered:[track])}),btn("Play next",()=>{queueTrack(track.id,true);close("track")}),btn("Add to queue",()=>{queueTrack(track.id);close("track")}),btn("Go to artist",()=>{close("track");addGroup("artist",track.artist)}),btn("Go to album",()=>{close("track");addGroup("album",track.album)}),btn("Copy information",()=>{navigator.clipboard?.writeText(track.title+" — "+track.artist).catch(()=>{});close("track")}))
+if lists.size
+co-target = node("select","")
+do target.setAttribute("aria-label",t("Add to playlist"))
+each item in lists
+co-opt = node("option","",item[1].name)
+do opt.value=item[0]; target.append(opt)
+end
+do container.append(controlRow("Add to playlist",target),btn("Add to playlist",()=>{const list=lists.get(target.value);if(list&&!list.ids.includes(track.id)){list.ids.push(track.id);store()}close("track")}))
+end
+if view==="playlist" && lists.has(activeList)
+do container.append(btn("Remove from playlist",()=>{const list=lists.get(activeList);list.ids=list.ids.filter(id=>id!==track.id);store();close("track");filter()}))
+end
+if track.local
+co-title = node("input","")
+do title.type="text"; title.value=track.title; title.setAttribute("aria-label",t("Rename track"))
+do container.append(controlRow("Rename track",title),btn("Rename track",()=>renameTrack(track,title.value)),btn("Delete local track",()=>deleteTrack(track)))
+end
+do open("track")
+end
+af-renameTrack(track,value)
+co-title = value.trim().slice(0,300)
+if !title
+re
+end
+do try{const record=await getLocal(track.id);record.title=title;await writeLocal(record);track.title=title;bookmarkTrack(track);close("track");filter();refreshTransport();renderPanel()}catch{note("Storage unavailable")}
+end
+af-deleteTrack(track)
+if !confirm(t("Delete local track")+"?")
+re
+end
+do try{await removeLocal(track.id)}catch{note("Storage unavailable");return}
+if current===track.id
+do ++playRequest; reset(audio); reset(fader); current=null; resume=null; fading=false
+end
+if track.cover
+do URL.revokeObjectURL(track.cover)
+end
+do tracks.delete(track.id); favorites.delete(track.id); counts.delete(track.id); lyrics.delete(track.id)
+do history=history.filter(id=>id!==track.id); queue=queue.filter(id=>id!==track.id); played=played.filter(id=>id!==track.id); shuffled=shuffled.filter(id=>id!==track.id); playingContext=playingContext.filter(id=>id!==track.id)
+do lists.forEach(list=>{list.ids=list.ids.filter(id=>id!==track.id)}); store(); close("track"); filter(); refreshTransport(); renderPanel()
+end
+fn-controlRow(label,field)
+co-row = node("label","dialog-row")
+do row.append(node("span","",t(label)),field)
+re row
+end
+fn-selectField(options,value,change)
+co-field = node("select","")
+each item in options
+co-opt = node("option","",t(item[1]))
+do opt.value=item[0]; field.append(opt)
+end
+do field.value=value; field.addEventListener("change",()=>change(field.value))
+re field
+end
+fn-levelField(min,max,step,value,change)
+co-field = node("input","")
+do field.type="range";field.min=min;field.max=max;field.step=step;field.value=value
+do field.addEventListener("input",()=>change(field.valueAsNumber))
+re field
+end
+fn-settingsContent()
+co-fields = at("settings-fields")
+co-language = selectField([["en","English"],["fa","فارسی"]],lang,chooseLanguage)
+co-speed = selectField([[.75,"0.75×"],[1,"1×"],[1.25,"1.25×"],[1.5,"1.5×"],[2,"2×"]],rate,value=>{rate=Number(value);audio.playbackRate=rate;store()})
+co-overlap = selectField([[0,"Off"],[1,"1 s"],[2,"2 s"],[4,"4 s"],[6,"6 s"]],crossfade,value=>{crossfade=Number(value);store()})
+co-equalize = levelField(0,12,1,bass,value=>{bass=value;try{eq()}catch{}store()})
+co-timer = selectField([[0,"Off"],[15,"15 min"],[30,"30 min"],[60,"60 min"]],prefs.sleep??0,value=>{prefs.sleep=Number(value);clearTimeout(sleepTimer);if(prefs.sleep)sleepTimer=setTimeout(()=>{if(!audio.paused)toggle();prefs.sleep=0;settingsContent()},prefs.sleep*60000)})
+do fields.replaceChildren(controlRow("Language",language),controlRow("Playback speed",speed),controlRow("Crossfade",overlap),controlRow("Bass boost",equalize),controlRow("Sleep timer",timer),btn("Choose folder",()=>chooseFiles(true)),btn("Imported audio",()=>{close("settings");navigate("local")}),btn("Most played",()=>{close("settings");navigate("most")}),btn("Never played",()=>{close("settings");navigate("never")}),btn("Back up collections",backup),btn("Restore collections",restore))
+if typeof audio.setSinkId==="function" && navigator.mediaDevices?.enumerateDevices
+do navigator.mediaDevices.enumerateDevices().then(devices=>{
+> const outputs=devices.filter(device=>device.kind==="audiooutput"&&device.deviceId!=="default"&&device.deviceId);
+> if(!outputs.length)return;
+> const field=selectField([["","System default"],...outputs.map((device,i)=>[device.deviceId,device.label||"Output "+(i+1)])],audio.sinkId??"",id=>Promise.all(mediaElements.map(media=>media.setSinkId(id))).catch(()=>{field.value=audio.sinkId??"";note("Playback failed")}));
+> fields.append(controlRow("Output device",field));
+> }).catch(()=>{})
+end
+end
+fn-backup()
+co-payload = JSON.stringify({schema:1,lists:[...lists],favorites:[...favorites],lyrics:[...lyrics],counts:[...counts],history})
+co-url = URL.createObjectURL(new Blob([payload],{type:"application/json"}))
+co-link = node("a","")
+do link.href=url;link.download="spindle-collections.json";link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+end
+fn-restore()
+co-input = node("input","")
+do input.type="file";input.accept=".json"
+do input.addEventListener("change",async()=>{
+> const file=input.files[0];if(!file||file.size>2e6)return;
+> try{
+> const payload=JSON.parse(await file.text());
+> if(payload.schema!==1||!Array.isArray(payload.lists))throw Error();
+> for(const entry of payload.lists.slice(0,500)){
+> if(!Array.isArray(entry)||typeof entry[1]?.name!=="string"||!Array.isArray(entry[1]?.ids))continue;
+> lists.set(crypto.randomUUID(),{name:entry[1].name.slice(0,80),ids:[...new Set(entry[1].ids.filter(id=>tracks.has(id)))]});
+> }
+> for(const id of (Array.isArray(payload.favorites)?payload.favorites:[]))if(tracks.has(id))favorites.add(id);
+> for(const entry of (Array.isArray(payload.lyrics)?payload.lyrics:[]))if(Array.isArray(entry)&&tracks.has(entry[0])&&typeof entry[1]==="string")lyrics.set(entry[0],entry[1].slice(0,30000));
+> for(const entry of (Array.isArray(payload.counts)?payload.counts:[]))if(Array.isArray(entry)&&tracks.has(entry[0])&&Number.isSafeInteger(entry[1])&&entry[1]>=0)counts.set(entry[0],Math.max(counts.get(entry[0])??0,entry[1]));
+> history=[...new Set([...history,...(Array.isArray(payload.history)?payload.history.filter(id=>tracks.has(id)):[])])].slice(0,1000);
+> store();renderPlaylists();filter();refreshTransport();note(lang==="fa"?"پشتیبان بازیابی شد":"Collections restored");
+> }catch{note(lang==="fa"?"پشتیبان نامعتبر است":"Invalid collection backup")}
+> })
+do input.click()
+end
+fn-chooseLanguage(value)
+do lang=value; root.dir=lang==="fa"?"rtl":"ltr"; root.lang=lang; document.documentElement.lang=lang; root.querySelector("main").dir=root.dir; root.querySelector("main").lang=lang
+each entry in translations
+co-el = entry[0]
+co-saved = entry[1]
+if saved.text
+do el.textContent=t(saved.text)
+end
+if saved.title
+do el.title=t(saved.title)
+end
+if saved.label
+do el.setAttribute("aria-label",t(saved.label))
+end
+if saved.placeholder
+do el.placeholder=t(saved.placeholder)
+end
+end
+do filter(); refreshTransport(); renderPanel(); renderPlaylists(); settingsContent(); store()
+end
+fn-captureLanguage()
+each el in root.querySelectorAll("[data-xny-el], [data-xty-icon-label], [aria-label], [placeholder]")
+co-saved = {text:el.childElementCount===0?el.textContent.trim():"",title:el.title,label:el.getAttribute("aria-label"),placeholder:el.getAttribute("placeholder")}
+if Object.values(saved).some(value=>Object.hasOwn(labels,value??""))
+do translations.set(el,saved)
+end
+end
+end
+fn-localRecord(record)
+co-info = {...record,local:true,cover:record.artwork?URL.createObjectURL(record.artwork):""}
+do delete info.file; delete info.artwork; bookmarkTrack(info)
+end
+af-importFiles(files)
+le-added = 0
+le-failed = 0
+each file in files
+if !file.size || !(file.type.startsWith("audio/") || /\.(?:mp3|wav|flac|aac|m4a|ogg|opus|oga|aiff|aif|webm|wma)$/i.test(file.name)) || tracks.size>=100000
+do continue
+end
+co-path = file.webkitRelativePath || file.name
+co-id = "local:"+JSON.stringify([path,file.size,file.lastModified])
+if tracks.has(id)
+do continue
+end
+do try {
+co-track = await metadata(file)
+co-record = {...track,id,file,added:Date.now(),folder:path.split("/").slice(0,-1).join("/")}
+aw writeLocal(record)
+do localRecord(record); added++
+> }catch{failed++}
+if (added+failed)%12===0
+aw new Promise(resolve=>setTimeout(resolve,0))
+end
+end
+do navigate("library"); refreshTransport()
+do note((lang==="fa"?"فایل‌های اضافه‌شده: ":"Imported tracks: ")+num(added)+(failed?(lang==="fa"?" · ناموفق: ":" · Failed: ")+num(failed):""))
+end
+fn-chooseFiles(folder=false)
+co-input = node("input","")
+do input.type="file"; input.multiple=true
+if folder
+do input.webkitdirectory=true
+else
+do input.accept="audio/*,.wav,.mp3,.ogg,.flac,.m4a,.aac,.opus"
+end
+do input.addEventListener("change",()=>{if(input.files.length)importFiles([...input.files])});input.click()
+end
+fn-setSearch(value)
+do at("search").value=value; query=value; navigate("search",false)
+end
+fn-installGrip(name,variable,min,max,base,side)
+co-grip = at(name)
+le-value = Math.max(min,Math.min(max,prefs[variable]??base))
+le-start = null
+fn-resize(value)
+do grip.setAttribute("aria-valuenow",String(value));root.style.setProperty(variable,value+"px")
+end
+do grip.tabIndex=0;grip.setAttribute("role","separator");grip.setAttribute("aria-orientation","vertical");grip.setAttribute("aria-valuemin",String(min));grip.setAttribute("aria-valuemax",String(max));resize(value)
+do grip.addEventListener("pointerdown",event=>{if(event.button!==0)return;grip.setPointerCapture(event.pointerId);start={x:event.clientX,value}})
+do grip.addEventListener("pointermove",event=>{if(!start||!grip.hasPointerCapture(event.pointerId))return;value=Math.max(min,Math.min(max,start.value+side*(lang==="fa"?-1:1)*(event.clientX-start.x)));resize(value)})
+do grip.addEventListener("lostpointercapture",()=>{start=null;prefs[variable]=value;store()})
+do grip.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();value=event.key==="Home"?min:event.key==="End"?max:Math.max(min,Math.min(max,value+side*(lang==="fa"?-1:1)*(event.key==="ArrowLeft"?-12:12)));resize(value);prefs[variable]=value;store()})
+end
+fn-ensureGroups()
+if !groupsMounted
+do groupVirtual=mountVirtual(at("groups"),{count:0,rowHeight:68,minColumnWidth:160,render:index=>{const entry=groupItems[index];return entry?groupCard(entry[0],entry[1],groupKind):""}})
+do groupsMounted=true
+end
+end
+fn-saveSearch()
+if query.trim()
+do searches.delete(query.trim());searches.add(query.trim());store()
+end
+end
+co-virtual = mountVirtual(at("tracks"),{count:0,rowHeight:52,render:trackRow,onActivate:index=>{if(rendered[index])playSelection(rendered[index].id,rendered)}})
+le-groupVirtual = null
+le-groupsMounted = false
+le-groupItems = []
+le-groupKind = "album"
+do ensureGroups()
+do at("detail").hidden=true; at("status").setAttribute("role","status")
+do at("seek").min=0; at("seek").step=.05; at("volume").min=0;at("volume").max=1;at("volume").step=.01
+do at("icon-kit").hidden=true; installGrip("side-grip","--rail-width",170,335,216,1); installGrip("detail-grip","--detail-width",230,450,330,-1)
+do renderShelf()
+do nav.forEach(name=>at(name).addEventListener("click",()=>navigate(name)))
+do at("search").placeholder="Search library"; captureLanguage(); chooseLanguage(lang); navigate("home"); refreshTransport()
+on click @go-back -> stepRoute(-1)
+on click @go-forward -> stepRoute(1)
+on click @see-all -> navigate("library")
+on click @play-release -> playSelection(samples[0].id,samples)
+on click @play -> toggle()
+on click @pause -> toggle()
+on click @next -> advance()
+on click @prev -> back()
+on click @shuffle -> shuffle=!shuffle; shuffled=shuffleIds(playingContext.length?playingContext:[...tracks.keys()]); refreshTransport(); store()
+on click @repeat -> repeat=(repeat+1)%3; refreshTransport(); store()
+on click @like -> fav(current??samples[0].id)
+on click @mute -> muted=!muted;level();refreshTransport()
+on input @volume -> gain=event.target.valueAsNumber;muted=false;level();refreshTransport();store()
+on input @seek -> seekTo(event.target.valueAsNumber)
+on click @mode-now -> openPanel("now")
+on click @mode-lyrics -> openPanel("lyrics")
+on click @mode-queue -> openPanel("queue")
+on click @close-detail -> openPanel(panel)
+on click @sort -> sort=(sort+1)%3; at("sort").title=t("Sort tracks")+" · "+(lang==="fa"?["پیش‌فرض","الفبایی","تازه‌افزوده"][sort]:["Original","A–Z","Newest"][sort]); filter();store()
+on click @settings -> settingsContent();open("settings")
+on click @import -> chooseFiles()
+on click @add-list -> manage(true)
+on click @manage-list -> manage(false)
+on click @save-list -> listSave()
+on click @delete-list -> listDelete()
+on input @search -> clearTimeout(searchTimer);searchTimer=setTimeout(()=>setSearch(event.target.value),60)
+on keydown @search -> if(event.key==="Enter"){clearTimeout(searchTimer);setSearch(event.target.value);saveSearch();at("tracks").focus()}
+on click @clear -> clearTimeout(searchTimer);setSearch("");at("search").focus()
+on dragover root -> if(event.dataTransfer.types.includes("Files"))event.preventDefault()
+on drop root -> if(event.dataTransfer.files.length){event.preventDefault();importFiles([...event.dataTransfer.files])}
+on keydown document -> if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.target.closest("input,textarea,select,button,[role=listbox],dialog"))return;if(event.code==="Space"){event.preventDefault();toggle()}if(event.code==="ArrowRight")seekTo(audio.currentTime+5);if(event.code==="ArrowLeft")seekTo(audio.currentTime-5);if(event.key==="/"){event.preventDefault();at("search").focus()}
+on fullscreenchange document -> renderPanel()
+on pagehide window -> store()
+do try {
+le-after = undefined
+> for(;;){
+co-batch = await readLocal(after)
+do batch.forEach(localRecord)
+if batch.length<2000
+do break
+end
+do after=batch.at(-1).id
+aw new Promise(resolve=>setTimeout(resolve,0))
+> }
+do filter(); renderShelf()
+> }catch{note("Storage unavailable")}
+if resume && tracks.has(resume.id)
+aw playTrack(resume.id,false,resume.time)
+end

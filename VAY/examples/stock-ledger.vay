@@ -1,0 +1,2 @@
+@A.A{"stock-ledger"}Db{0,"sku:t!,item:t,on-hand:q,unit-price:m,active:b,review-date:d?,location:t?"}Al{0,2,5,"Items at or below 5 units"}Ed{0,"Stock Ledger","Track quantities, unit prices, and storage locations."}
+

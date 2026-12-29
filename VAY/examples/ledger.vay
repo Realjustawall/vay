@@ -1,0 +1,1 @@
+@A.A{"ledger"}E{0,2500}Q{1}G{"Savings"}T{"Savings"}F{0,"Saved balance"}D{0,"Amount"}R{0,2,0,"Deposit"}R{0,2,1,"Withdraw"}J{}G{"Calculator"}T{"Exact calculator"}D{10,"First amount"}D{20,"Second amount"}Y{0}F{5,"Exact result"}H{3,4,5,0}H{3,4,5,1}H{3,4,5,2}H{3,4,5,3}J{}G{"Tasks"}T{"Money tasks"}S{}L{1,6}G{"History"}U{0,"Balance activity"}

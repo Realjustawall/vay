@@ -1,0 +1,6 @@
+@A.
+A{"relay-release-studio"}
+Th{5,3,0,2}
+Ty{5}
+Hi{4470,"Relay","Release planning for teams that ship in cycles."}
+Kb{0,"Release board","[\"Queue\",\"In motion\",\"Review\",\"Shipped\"]","[[0,\"Design the onboarding\",1,\"Product · first run\"],[0,\"Write release notes\",0,\"Editorial · v1.2\"],[0,\"Audit keyboard shortcuts\",0,\"Quality · navigation\"],[1,\"Build the motion system\",2,\"Design · interaction\"],[1,\"Connect event tracking\",1,\"Engineering · telemetry\"],[2,\"Review mobile layouts\",1,\"Design · 360–768px\"],[2,\"Test cold-start flow\",0,\"Quality · launch\"],[3,\"Ship the token library\",0,\"Design · foundations\"]]"}

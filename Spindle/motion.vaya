@@ -1,0 +1,6 @@
+!vaya
+motion enter 330 out once
+at 0 | opacity 0; move 0 7 0
+at 100 | opacity 1; move 0 0 0
+end
+apply hero enter
