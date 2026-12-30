@@ -8,101 +8,101 @@ Use @A. for an application. Operand types appear in declaration order. See [the 
 
 ID | Instruction | Operands | Effect | Capability
 --- | --- | --- | --- | ---
-2 | Nm | int, step, step, int | state | â€“
-3 | T | text | none | â€“
-4 | N | int | state | â€“
-5 | I | int | state | â€“
-6 | V | number | none | â€“
-7 | C | number, number, number, operation | state | â€“
+2 | Nm | int, step, step, int | state | –
+3 | T | text | none | –
+4 | N | int | state | –
+5 | I | int | state | –
+6 | V | number | none | –
+7 | C | number, number, number, operation | state | –
 8 | P | (empty) | storage | local-storage
-9 | S | (empty) | state | â€“
+9 | S | (empty) | state | –
 10 | L | list, string | storage | local-storage
-11 | B | number, int, mode | state | â€“
-14 | A | identity | none | â€“
-15 | G | text | none | â€“
+11 | B | number, int, mode | state | –
+14 | A | identity | none | –
+15 | G | text | none | –
 16 | Q | slot | storage | local-storage
 17 | K | slot, quantity | storage | local-storage
-18 | W | stock, text | none | â€“
+18 | W | stock, text | none | –
 19 | M | stock, step, mode, text | storage | local-storage
-22 | D | int, text | state | â€“
-23 | Y | int | state | â€“
-24 | F | display-decimal, text | none | â€“
-25 | H | decimal-value, decimal-value, decimal, operation | state | â€“
-26 | J | (empty) | none | â€“
+22 | D | int, text | state | –
+23 | Y | int | state | –
+24 | F | display-decimal, text | none | –
+25 | H | decimal-value, decimal-value, decimal, operation | state | –
+26 | J | (empty) | none | –
 27 | E | slot, quantity | storage | local-storage
 28 | R | savings, decimal-value, mode, text | storage | local-storage
 29 | U | savings, text | storage | local-storage
-30 | Fn | (empty) | none | â€“
-31 | Pa | (empty) | none | â€“
-32 | Im | int | none | â€“
-33 | Ld | number | none | â€“
-34 | Op | vm-operation | none | â€“
-35 | Se | (empty) | none | â€“
-36 | Ca | function | none | â€“
-37 | Rp | function, iterations | none | â€“
-38 | Re | (empty) | none | â€“
-39 | Ev | function, number, number, text | state | â€“
-40 | Dv | function, number, text | none | â€“
-41 | Th | palette, layout, density, appearance | none | â€“
-42 | Gr | group | none | â€“
-43 | Ge | (empty) | none | â€“
-44 | Tx | text | none | â€“
-45 | Md | text | none | â€“
-46 | Pr | number, text | none | â€“
+30 | Fn | (empty) | none | –
+31 | Pa | (empty) | none | –
+32 | Im | int | none | –
+33 | Ld | number | none | –
+34 | Op | vm-operation | none | –
+35 | Se | (empty) | none | –
+36 | Ca | function | none | –
+37 | Rp | function, iterations | none | –
+38 | Re | (empty) | none | –
+39 | Ev | function, number, number, text | state | –
+40 | Dv | function, number, text | none | –
+41 | Th | palette, layout, density, appearance | none | –
+42 | Gr | group | none | –
+43 | Ge | (empty) | none | –
+44 | Tx | text | none | –
+45 | Md | text | none | –
+46 | Pr | number, text | none | –
 47 | Rc | identity, number | host | host-extension
 48 | Ax | identity, number, number, text | host | host-extension
-49 | Br | function, function | none | â€“
-50 | Wh | function, function, iterations | none | â€“
-51 | In | int, text | state | â€“
-52 | Hd | text, text | none | â€“
-53 | Ch | function, number, text | none | â€“
-54 | Mt | number, text | none | â€“
+49 | Br | function, function | none | –
+50 | Wh | function, function, iterations | none | –
+51 | In | int, text | state | –
+52 | Hd | text, text | none | –
+53 | Ch | function, number, text | none | –
+54 | Mt | number, text | none | –
 55 | Tb | text | file | file-picker
-56 | Ln | identity, direction | none | â€“
-57 | Sp | split-share, mode | none | â€“
-58 | Sr | (empty) | none | â€“
+56 | Ln | identity, direction | none | –
+57 | Sp | split-share, mode | none | –
+58 | Sr | (empty) | none | –
 59 | Fb | text | folder | folder-picker
 60 | Ms | text, text, media-art | media | media-local
 61 | Db | slot, schema | records | table-store
-62 | Ed | table, text, text | none | â€“
-63 | Al | numeric-table, record-number, int, text | none | â€“
-64 | Vm | function, number, text | none | â€“
-65 | Ic | icon, text | none | â€“
-66 | Hi | icon, text, text | none | â€“
-67 | Sb | tone, text, text | none | â€“
-68 | Dc | icon, text | none | â€“
-69 | Ty | font-profile | none | â€“
-70 | Ag | grid-minimum, grid-columns | none | â€“
+62 | Ed | table, text, text | none | –
+63 | Al | numeric-table, record-number, int, text | none | –
+64 | Vm | function, number, text | none | –
+65 | Ic | icon, text | none | –
+66 | Hi | icon, text, text | none | –
+67 | Sb | tone, text, text | none | –
+68 | Dc | icon, text | none | –
+69 | Ty | font-profile | none | –
+70 | Ag | grid-minimum, grid-columns | none | –
 71 | Mx | matrix-dimension, compute-engine, text | compute | local-compute
-72 | Li | text, text | none | â€“
+72 | Li | text, text | none | –
 73 | Kb | slot, text, text, text | board | local-storage
-74 | Pn | icon, tone, text, text | none | â€“
-75 | Bg | tone, text | none | â€“
-76 | Bt | icon, link-variant, text, text | none | â€“
-77 | Ts | text, text | none | â€“
-78 | Ta | text | none | â€“
-79 | Nv | nav-position, nav-mode, text | none | â€“
+74 | Pn | icon, tone, text, text | none | –
+75 | Bg | tone, text | none | –
+76 | Bt | icon, link-variant, text, text | none | –
+77 | Ts | text, text | none | –
+78 | Ta | text | none | –
+79 | Nv | nav-position, nav-mode, text | none | –
 80 | Nl | text, text | assets | program-assets
 81 | Tf | text, font-weight, font-weight | assets | program-assets
 82 | Pi | text, text, text | assets | program-assets
 83 | Av | text, text, text | assets | program-assets
-84 | Ni | icon, text | none | â€“
+84 | Ni | icon, text | none | –
 85 | Mu | text, text, text, text | music | media-local
 86 | Tr | text, text, text, text, text | assets | program-assets
 87 | Ux | ui-size, ui-size, text, percent | assets | program-assets
-88 | Px | text, text | none | â€“
-89 | Pc | text | none | â€“
-90 | Cn | (empty) | none | â€“
-91 | Bx | text, text | none | â€“
-92 | El | text, text, text | none | â€“
+88 | Px | text, text | none | –
+89 | Pc | text | none | –
+90 | Cn | (empty) | none | –
+91 | Bx | text, text | none | –
+92 | El | text, text, text | none | –
 93 | Cs | text, text, text | assets | program-assets
-94 | Kf | text, percent, text | none | â€“
+94 | Kf | text, percent, text | none | –
 95 | Ys | text | module | web-modules
 96 | Yj | text | module | web-modules
 97 | Yo | text, text | module | web-modules
-98 | Bu | text, text | none | â€“
-99 | Fd | text, text, text, text | none | â€“
-100 | Ot | text, text | none | â€“
+98 | Bu | text, text | none | –
+99 | Fd | text, text, text, text | none | –
+100 | Ot | text, text | none | –
 101 | An | text, text | assets | program-assets
 102 | Ct | text, text, text, text, text | assets | program-assets
 103 | Pv | text, text | preview | file-picker
@@ -112,8 +112,8 @@ ID | Instruction | Operands | Effect | Capability
 107 | Id | text, text, text, text | interaction | ui-interaction
 108 | Io | text, text, text | interaction | ui-interaction
 109 | Ad | text, text, text, text, text | deck | audio-deck
-110 | Ix | text, text, text | none | â€“
-111 | Bi | text, text, text, icon-presentation | none | â€“
+110 | Ix | text, text, text | none | –
+111 | Bi | text, text, text, icon-presentation | none | –
 112 | Ak | (empty) | deck | audio-deck
 113 | Ya | text | module | web-modules
 114 | Zr | text, text, text, text | scene | scene-3d
@@ -160,30 +160,30 @@ tile | Workspace | Design systems
 
 ID | Palette | Light accent | Dark accent | Light surface | Dark surface
 --- | --- | --- | --- | --- | ---
-0 | Spruce | #14574a | #a7edd1 | â€“ | â€“
-1 | Atlantic | #164f83 | #a9dbff | â€“ | â€“
-2 | Copper | #923d26 | #ffc2a3 | â€“ | â€“
-3 | Graphite | #303c46 | #c4d2df | â€“ | â€“
-4 | Cedar | #3e5b24 | #cbe899 | â€“ | â€“
-5 | Bordeaux | #812b40 | #ffb9c9 | â€“ | â€“
-6 | Ochre | #725208 | #f7d775 | â€“ | â€“
-7 | Lagoon | #12626e | #92e8ef | â€“ | â€“
-8 | Orchard | #754c21 | #ffcc98 | â€“ | â€“
-9 | Crimson | #992834 | #ffbcc0 | â€“ | â€“
-10 | Harbor | #31577d | #a4d8ff | â€“ | â€“
-11 | Juniper | #365b45 | #b4e5be | â€“ | â€“
-12 | Sage | #4b5e39 | #d2e7b5 | â€“ | â€“
-13 | Ember | #9a4112 | #ffb781 | â€“ | â€“
-14 | Slate | #4b5561 | #d4dae1 | â€“ | â€“
-15 | Mineral | #22576a | #a6d9e8 | â€“ | â€“
-16 | Forest | #20562f | #a6e2ae | â€“ | â€“
-17 | Carmine | #7f3240 | #edbec7 | â€“ | â€“
-18 | Khaki | #595526 | #e3dc9f | â€“ | â€“
-19 | Petrol | #214b51 | #9edcd5 | â€“ | â€“
-20 | Midnight | #253f62 | #b5caf3 | â€“ | â€“
-21 | Clay | #7b4739 | #efc3b4 | â€“ | â€“
-22 | Chestnut | #6c4131 | #ecc1a7 | â€“ | â€“
-23 | Moss | #48592c | #ccdf9f | â€“ | â€“
+0 | Spruce | #14574a | #a7edd1 | – | –
+1 | Atlantic | #164f83 | #a9dbff | – | –
+2 | Copper | #923d26 | #ffc2a3 | – | –
+3 | Graphite | #303c46 | #c4d2df | – | –
+4 | Cedar | #3e5b24 | #cbe899 | – | –
+5 | Bordeaux | #812b40 | #ffb9c9 | – | –
+6 | Ochre | #725208 | #f7d775 | – | –
+7 | Lagoon | #12626e | #92e8ef | – | –
+8 | Orchard | #754c21 | #ffcc98 | – | –
+9 | Crimson | #992834 | #ffbcc0 | – | –
+10 | Harbor | #31577d | #a4d8ff | – | –
+11 | Juniper | #365b45 | #b4e5be | – | –
+12 | Sage | #4b5e39 | #d2e7b5 | – | –
+13 | Ember | #9a4112 | #ffb781 | – | –
+14 | Slate | #4b5561 | #d4dae1 | – | –
+15 | Mineral | #22576a | #a6d9e8 | – | –
+16 | Forest | #20562f | #a6e2ae | – | –
+17 | Carmine | #7f3240 | #edbec7 | – | –
+18 | Khaki | #595526 | #e3dc9f | – | –
+19 | Petrol | #214b51 | #9edcd5 | – | –
+20 | Midnight | #253f62 | #b5caf3 | – | –
+21 | Clay | #7b4739 | #efc3b4 | – | –
+22 | Chestnut | #6c4131 | #ecc1a7 | – | –
+23 | Moss | #48592c | #ccdf9f | – | –
 24 | Porcelain | #3b4a70 | #bfccf2 | #fdfbf8 | #161923
 25 | Inkstone | #292e38 | #dbdde6 | #fafafa | #17191e
 26 | Mulberry | #703554 | #f3bbd8 | #fff8fb | #251922
@@ -201,11 +201,11 @@ ID | Palette | Light accent | Dark accent | Light surface | Dark surface
 38 | Steel | #354c5c | #c4dbea | #f7fafb | #151d25
 39 | Carbon | #34363a | #ece7d9 | #fbfaf7 | #191a1c
 
-layouts â€” 0 Centered, 1 Wide, 2 Sidebar, 3 Dashboard, 4 Focus
+layouts — 0 Centered, 1 Wide, 2 Sidebar, 3 Dashboard, 4 Focus
 
-densities â€” 0 Comfortable, 1 Compact, 2 Spacious
+densities — 0 Comfortable, 1 Compact, 2 Spacious
 
-appearances â€” 0 System, 1 Light, 2 Dark
+appearances — 0 System, 1 Light, 2 Dark
 
 Font ID | Key | Family
 --- | --- | ---

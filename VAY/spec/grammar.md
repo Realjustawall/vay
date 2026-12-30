@@ -17,19 +17,19 @@ The registry fixes arity and types. The parser accepts whitespace between tokens
 | 4 | N | Initial number. Allocates a numeric register. |
 | 5 | I | Initial number. Allocates a numeric register and renders an input. |
 | 6 | V | Numeric register to display. |
-| 7 | C | Left register, right register, output register, operation 0â€“3 for addition, subtraction, multiplication, division. Renders an action button. |
+| 7 | C | Left register, right register, output register, operation 0–3 for addition, subtraction, multiplication, division. Renders an action button. |
 | 8 | P | Allocates a persisted task-list register. Requires local-storage. |
 | 9 | S | Allocates an empty string register. |
 | 10 | L | List register, string input register. Renders add, toggle and delete controls. Requires local-storage. |
 | 11 | B | Numeric register, integer, operation 0 for add or 1 for set. Renders an action button. |
 | 14 | A | Stable application identity. If present, this instruction appears first. |
 | 15 | G | Page label. Starts a page extending to the next G or the end of the app. |
-| 16 | Q | Explicit storage slot 0â€“31. Allocates a task-list register and requires A. |
-| 17 | K | Explicit slot and initial integer 0â€“32767. Allocates a stock register and requires A. |
+| 16 | Q | Explicit storage slot 0–31. Allocates a task-list register and requires A. |
+| 17 | K | Explicit slot and initial integer 0–32767. Allocates a stock register and requires A. |
 | 18 | W | Stock register and accessible output label. |
 | 19 | M | Stock register, positive amount, mode 0 for receive or 1 for ship, and button label. |
 
-The A operand is a JSON string containing 1â€“48 lowercase ASCII letters, digits or hyphens. Storage slots cannot be reused in an app. Page boundaries leave registers global and declaration order unchanged. Q, K and M require local-storage.
+The A operand is a JSON string containing 1–48 lowercase ASCII letters, digits or hyphens. Storage slots cannot be reused in an app. Page boundaries leave registers global and declaration order unchanged. Q, K and M require local-storage.
 
 ## Typed records
 
@@ -41,7 +41,7 @@ The A operand is a JSON string containing 1â€“48 lowercase ASCII letters, d
 
 ## Design components
 
-`Ic{icon,"Accessible label"}` renders a bundled icon. `Hi{icon,"Title","Description"}` adds a heading and document title. `Sb{tone,"Title","Message"}` presents a semantic notice. `Dc{icon,"Summary"}â€¦Ge{}` groups nested instructions in a disclosure. Icon IDs are validated against the pinned local catalog. [Design Library instructions](../docs/specification/DESIGN_LIBRARY.md)
+`Ic{icon,"Accessible label"}` renders a bundled icon. `Hi{icon,"Title","Description"}` adds a heading and document title. `Sb{tone,"Title","Message"}` presents a semantic notice. `Dc{icon,"Summary"}…Ge{}` groups nested instructions in a disclosure. Icon IDs are validated against the pinned local catalog. [Design Library instructions](../docs/specification/DESIGN_LIBRARY.md)
 
 ## Binary
 
@@ -55,8 +55,8 @@ XNY-B starts with bytes 58 4E 59 01 in hexadecimal. Each instruction stores its 
 | IDs listed in the vocabulary | Stable single-token opcodes in opcode positions |
 | 12 | Wide integer followed by two byte IDs, storing value + 32768 big-endian |
 | 13 | End of text operand |
-| 32â€“159 | Values âˆ’32 through 95 |
-| 256â€“511 | Byte values 0 through 255 |
+| 32–159 | Values −32 through 95 |
+| 256–511 | Byte values 0 through 255 |
 | 21 | Padding for external batches. Excluded from canonical program streams and decoder masks. |
 | Other | Reserved |
 
@@ -66,18 +66,18 @@ The machine-readable [vocabulary](vocabulary.json) is emitted by node cli.mjs vo
 
 ### Resource-conditioned tokens
 
-The optional version 1 model bundle contains version, resources and ids. The resource table is established before decoding. Vocabulary 10 holds up to 480 distinct strings, each a well-formed Unicode value of at most 512 UTF-8 bytes. The encoder interns strings by first occurrence. In a text, identity or schema operand slot, indices 0 through 447 use token 64 + index and indices 448 through 479 use token 32 + index âˆ’ 448. Token values in a resource slot are decoded independently of numeric and opcode slots. The normal UTF-8 byte stream and end-of-text marker remain available in inline mode. A resource-conditioned decoder filters references by the expected operand type. Its masks also exclude instructions whose text operands cannot be supplied by the table. The table is counted separately when measuring model IDs.
+The optional version 1 model bundle contains version, resources and ids. The resource table is established before decoding. Vocabulary 10 holds up to 480 distinct strings, each a well-formed Unicode value of at most 512 UTF-8 bytes. The encoder interns strings by first occurrence. In a text, identity or schema operand slot, indices 0 through 447 use token 64 + index and indices 448 through 479 use token 32 + index − 448. Token values in a resource slot are decoded independently of numeric and opcode slots. The normal UTF-8 byte stream and end-of-text marker remain available in inline mode. A resource-conditioned decoder filters references by the expected operand type. Its masks also exclude instructions whose text operands cannot be supplied by the table. The table is counted separately when measuring model IDs.
 
 ## Designs, typography and adaptive layout
 
 | ID | Text | Operand order and behavior |
 | --- | --- | --- |
 | 69 | `Ty` | Font profile. 0 automatic, 1 Vazirmatn, 2 Noto Sans Arabic, 3 Noto Naskh Arabic, 4 Noto Kufi Arabic, 5 Readex Pro. Declare it once outside groups. |
-| 70 | `Ag` | Minimum card width in rem (8â€“32), maximum columns (1â€“6). Put content between `Ag` and `Ge`. It reflows as the container narrows. |
-| 71 | `Mx` | Sample matrix dimension (1â€“1024), compute engine (0 Auto, 1 CPU, 2 WebGPU), heading. Optional square numeric CSV inputs replace the sample matrices. |
+| 70 | `Ag` | Minimum card width in rem (8–32), maximum columns (1–6). Put content between `Ag` and `Ge`. It reflows as the container narrows. |
+| 71 | `Mx` | Sample matrix dimension (1–1024), compute engine (0 Auto, 1 CPU, 2 WebGPU), heading. Optional square numeric CSV inputs replace the sample matrices. |
 | 72 | `Li` | Label and destination. Accepts paths beginning with `./` or `/`, fragment links, and HTTPS URLs without credentials. |
 
-`Ln{"fa-ir",1}` sets RTL and selects Vazirmatn with automatic typography. Without a locale, Arabic-script text activates Vazirmatn automatically. The compiler embeds the selected fontâ€™s Arabic and Latin subsets and license in the generated standalone application. Older programs keep their instruction IDs and operands. New opcodes require vocabulary 5. The binary container and model-resource format versions are unchanged.
+`Ln{"fa-ir",1}` sets RTL and selects Vazirmatn with automatic typography. Without a locale, Arabic-script text activates Vazirmatn automatically. The compiler embeds the selected font’s Arabic and Latin subsets and license in the generated standalone application. Older programs keep their instruction IDs and operands. New opcodes require vocabulary 5. The binary container and model-resource format versions are unchanged.
 
 `Th` chooses a palette, page layout, density and appearance. `Ty` independently chooses typography. `xny themes` lists the 5,400 concrete combinations of 24 palettes, five layouts, three densities, three appearance modes and five font profiles. Every key supplies the exact operands for `Th` and `Ty`.
 
@@ -106,7 +106,7 @@ The model vocabulary version is 6. The new ID does not change older opcode or to
 | 77 | `Ts` | Accessible tab group label and the label of its first tab. Starts the first panel. |
 | 78 | `Ta` | Label of the next tab. Valid directly inside `Ts`. Close nested groups before starting another tab. A `Ts` group requires at least one `Ta` before `Ge`. |
 
-The model vocabulary version is 7. Earlier IDs and serialization versions are preserved. Palette indices now run from 0 to 39. Font profiles 6â€“11 are Estedad, Alexandria, Cairo, Markazi Text, Lalezar, and IBM Plex Sans Arabic. The icon operands accept the expanded [catalog](../docs/specification/DESIGN_LIBRARY.md).
+The model vocabulary version is 7. Earlier IDs and serialization versions are preserved. Palette indices now run from 0 to 39. Font profiles 6–11 are Estedad, Alexandria, Cairo, Markazi Text, Lalezar, and IBM Plex Sans Arabic. The icon operands accept the expanded [catalog](../docs/specification/DESIGN_LIBRARY.md).
 
 ## Navigation and addressed assets in 0.8
 

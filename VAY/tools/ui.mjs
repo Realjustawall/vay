@@ -90,7 +90,7 @@ function layers() {
     name.className='grow';
     name.setAttribute('aria-pressed',state.selected===i);
     row.append(name);
-    for(const [delta,label,title] of [[-1,'â†‘','Move up'],[1,'â†“','Move down'],[0,'أ—','Remove']]){
+    for(const [delta,label,title] of [[-1,'↑','Move up'],[1,'↓','Move down'],[0,'×','Remove']]){
       const b=button(label,()=>{
         checkpoint();
         state.items.splice(i,1);
@@ -130,7 +130,7 @@ function render() {
     if ($('code').value!==text) $('code').value=text;
     const ir=parse(text);
     $('save').disabled=false;
-    $('size').textContent=ir.instructions.length+' instructions آ· '+new TextEncoder().encode(text).length+' bytes';
+    $('size').textContent=ir.instructions.length+' instructions · '+new TextEncoder().encode(text).length+' bytes';
     $('notice').textContent='';
     if(editing)return;
     const styles=authoredCss(ir.instructions,{});
@@ -140,7 +140,7 @@ function render() {
     frame.srcdoc='<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';script-src \'unsafe-inline\';style-src \'unsafe-inline\';img-src data:;base-uri \'none\';form-action \'none\'"><style>'+
       (styles?'@layer xny-base{'+css+'}'+styles:css)+'</style><div id="root" data-xny="'+btoa(data)+'"></div><script>'+script+'</script>';
   } catch(error) {
-    $('notice').textContent=(error.line?'Line '+error.line+' آ· ':'')+error.message;
+    $('notice').textContent=(error.line?'Line '+error.line+' · ':'')+error.message;
   }
 }
 function refresh() {
@@ -164,7 +164,7 @@ $('recipe').onchange=()=>{
   $('search').value='';
   refresh();
 };
-for(let i=0;i<10;i++) $('tone').add(new Option((i<5?'Dark':'Light')+' آ· '+(i%5+1),i));
+for(let i=0;i<10;i++) $('tone').add(new Option((i<5?'Dark':'Light')+' · '+(i%5+1),i));
 palettes.forEach((p,i)=>$('palette').add(new Option(p.name,i)));
 for(const key of settings) {
   $(key).oninput=()=>{checkpoint();state[key]=Number($(key).value);render();};
