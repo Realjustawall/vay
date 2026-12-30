@@ -4,7 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {compose} from './ui-source.mjs';
 
 export const drivers = Object.freeze({
-  sqlite:'node:sqlite', pglite:'@electric-sql/pglite', postgres:'pg', cockroachdb:'pg',
+  vaydb:'builtin:vay-db', sqlite:'node:sqlite', pglite:'@electric-sql/pglite', postgres:'pg', cockroachdb:'pg',
   mysql:'mysql2/promise', mariadb:'mariadb', libsql:'@libsql/client', duckdb:'@duckdb/node-api',
   mssql:'mssql', oracle:'oracledb', clickhouse:'@clickhouse/client', cassandra:'cassandra-driver',
   mongodb:'mongodb', redis:'redis', neo4j:'neo4j-driver'
@@ -19,6 +19,12 @@ async function load(id) {
 // Keep connections on the host. A source file cannot request a connection.
 export async function connect(kind, config, loader = load) {
   if (!Object.hasOwn(drivers,kind)) throw new Error('Unknown database');
+  if (kind === 'vaydb') {
+    const {VayDB} = await import('./vay-db.mjs');
+    if(typeof config==='string') return new VayDB(config);
+    const {directory,...options}=config;
+    return new VayDB(directory,options);
+  }
   const mod = await loader(drivers[kind]);
   const d = mod.default ?? mod;
   switch (kind) {

@@ -26,7 +26,7 @@ const json = value => output.write(JSON.stringify(value, null, 2) + '\n');
 const grants = appCapabilities;
 function usage() {
   throw new Diagnostic('XNY-E010',
-    'Usage: vay debug-vm <app> <function> <integer> [--script <file>] | data backup|restore <app> <file> [--replace] | data backup-table|restore-table <app> <slot> <file> [--replace] | debug-math <app> <trace.json> | patch <intent.json> <patch.json> [--format intent|source|json] [--policy fast|strict|prove] | synthesize <intent.json> [--format source|json|html|binary] [--policy fast|strict|prove] | verify|explain-proof|check <file> [--policy fast|strict|prove] | benchmark --suite <name> | dataflow <job.vay> [--workspace dir] | matrix <left.csv> <right.csv> | init [app.vay] [--web] | doctor | db list | bytecode <file> <output.vayb> | ui [list|blank|compose|layout|template|gallery] | themes [query] | icons [query] | registry | vocabulary | next [token ...] | run <file> [--target native|web] | check|dev|compile|encode|decode|tokens|inspect <file> | diagnose <file> [--target web|linux|android] [--debug sources|ui|all] | test <file> [--cases <json>] | build <file> --target web|native|windows|android|linux [--debug sources|ui|all|native]', 0);
+    'Usage: vay debug-vm <app> <function> <integer> [--script <file>] | data backup|restore <app> <file> [--replace] | data backup-table|restore-table <app> <slot> <file> [--replace] | debug-math <app> <trace.json> | patch <intent.json> <patch.json> [--format intent|source|json] [--policy fast|strict|prove] | synthesize <intent.json> [--format source|json|html|binary] [--policy fast|strict|prove] | verify|explain-proof|check <file> [--policy fast|strict|prove] | benchmark --suite <name> | dataflow <job.vay> [--workspace dir] | matrix <left.csv> <right.csv> | init [app.vay] [--web] | doctor | db list|put|get|remove|page|select|check|backup | bytecode <file> <output.vayb> | ui [list|blank|compose|layout|template|gallery] | themes [query] | icons [query] | registry | vocabulary | next [token ...] | run <file> [--target native|web] | check|dev|compile|encode|decode|tokens|inspect <file> | diagnose <file> [--target web|linux|android] [--debug sources|ui|all] | test <file> [--cases <json>] | build <file> --target web|native|windows|android|linux [--debug sources|ui|all|native]', 0);
 }
 async function write(path, data, flags) {
   await mkdir(dirname(resolve(path)), {recursive: true});
@@ -71,6 +71,10 @@ async function main() {
   }
   if (command === 'db' && args.length === 1 && args[0] === 'list') {
     return json((await import('./src/database.mjs')).drivers);
+  }
+  if (command === 'db') {
+    const {dbCommand} = await import('./src/vay-db-cli.mjs');
+    return json(await dbCommand(args));
   }
   if (command === 'bytecode') {
     if (args.length !== 2 || !args[1].endsWith('.vayb')) usage();

@@ -81,3 +81,22 @@ Ui{"steps","pipeline","Deployment","Build|Test|Publish"}
 Ui{"receipt","order","Order summary","Subtotal $48|Delivery $6|Total $54"}
 Ui{"initials","team","Contributors","Sam|Alex|Robin"}
 ```
+
+## VAY DB preview
+
+[Standalone source and limits](https://github.com/Realjustawall/vay-db/tree/511723cf16c98135575c5ea6835a6748148d6de2)
+
+Run from VAY with Node 24. This adapter runs on the host. A compiled dashboard contains a static snapshot.
+
+    node cli.mjs db put ./orders 42 100 Orders
+    node cli.mjs db get ./orders 42
+    node cli.mjs db page ./orders 20 - Orders
+    node cli.mjs db check ./orders
+    node cli.mjs db backup ./orders ./snapshot
+
+    import {usingDatabase,dashboard} from './src/database.mjs';
+    const rows = await usingDatabase('vaydb',{directory:'./orders',readOnly:true},
+      db => db.query('SELECT tag AS label,body AS value FROM records WHERE id=?',[42]));
+    console.log(dashboard(rows));
+
+Use trusted SQL and private storage. SELECT reads one partition, defaulting to IDs 0 through 999999. Pass the desired partition key as argument three. Only single-partition writes are atomic.
