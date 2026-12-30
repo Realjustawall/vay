@@ -1,3 +1,5 @@
+import {unsupportedNative} from './desktop.mjs';
+import {buildMachine} from './machine.mjs';
 import {createHash} from 'node:crypto';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -6,7 +8,11 @@ import {fail} from './language.mjs';
 import {nativeManifest} from './native-manifest.mjs';
 import {outputFolder,projectRoot,tool} from './packaging.mjs';
 
-export async function packageLinux(ir,name,{sourceDirectory}={}) {
+export async function packageLinux(ir, name, {sourceDirectory,debug=false}={}) {
+  if (!unsupportedNative(ir).length && (process.platform === 'linux' || process.env.VAY_ZIG || process.env.VAY_LINUX_ZIG)) {
+    const directory = await outputFolder(name,'linux');
+    return buildMachine(ir,directory,'linux',tool,debug);
+  }
   if (process.platform !== 'linux') fail('011','Linux executable builds require a Linux host and a C compiler.',null);
   const html=await web(ir,{host:'linux',sourceDirectory});
   if (Buffer.byteLength(html)>32*1024*1024) fail('011','The Linux page exceeds the 32 MiB launcher budget.',null);

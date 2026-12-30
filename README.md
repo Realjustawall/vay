@@ -2,7 +2,7 @@
   <img src=".github/vay-banner.webp" width="100%" alt="VAY wordmark and angular lime-green emblem on a black grid" />
 
   <p><strong>A programming language and compiler for building interactive apps.</strong></p>
-  <p>Web · Windows · Android</p>
+  <p>Web · Windows · Linux · Android</p>
 
   <p>
     <a href="#quick-start"><img alt="Quick start" src="https://img.shields.io/badge/Quick%20start-CBFF28?style=for-the-badge"></a>
@@ -11,8 +11,12 @@
     <a href="README-fa.md"><img alt="Persian README" src="https://img.shields.io/badge/Persian%20README-252B35?style=for-the-badge"></a>
   </p>
 
-  <p><strong>0.22.0</strong> · In active development · <a href="LICENSE">MIT</a></p>
+  <p><strong>0.23.0</strong> · In active development · <a href="LICENSE">MIT</a></p>
 </div>
+
+## VAY 0.23 resources
+
+[Compiler, plugins and databases](VAY/docs/CORE.md) · [Language and theme reference](VAY/docs/REFERENCE.md) · [Canvas](VAY/docs/CANVAS.md) · [Native builds](VAY/docs/NATIVE-BUILDS.md)
 
 ## Quick start
 

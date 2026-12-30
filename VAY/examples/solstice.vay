@@ -1,0 +1,65 @@
+@A.
+Cn{}
+Bx{"section","shell"}
+ Bx{"header","top"}
+  El{"strong","brand","◒  Solstice"}
+  El{"span","meta","LIGHT STUDIO"}
+ Ge{}
+ Bx{"article","scene"}
+  El{"span","sun",""}
+  El{"span","ridge far",""}
+  El{"span","ridge near",""}
+  El{"span","lake",""}
+  Bx{"div","caption"}
+   El{"span","meta","46° 32′ N    /    12° 03′ E"}
+   El{"h1","title","Lago di Sorapis"}
+  Ge{}
+ Ge{}
+ Bx{"div","controls"}
+  Bx{"div","setting"}El{"strong","label","Moonlight"}Fd{"checkbox","night","Moonlight","false"}Ge{}
+  Bx{"div","setting"}El{"strong","label","Reflections"}Fd{"checkbox","water","Reflections","true"}Ge{}
+  Bx{"div","setting"}El{"strong","label","Hide title"}Fd{"checkbox","clean","Hide title","false"}Ge{}
+ Ge{}
+Ge{}
+Cs{"@","background:#101113;color:#faf8f3;min-height:100dvh;display:grid;place-items:center;padding:clamp(16px,5vw,72px);font-family:system-ui"}
+Cs{"shell","width:min(1060px,100%);min-width:0;display:grid;gap:22px"}
+Cs{"top,setting","display:flex;align-items:center;justify-content:space-between;gap:14px"}
+Cs{"brand","font-size:23px;letter-spacing:-1px"}
+Cs{"meta","font-size:11px;font-weight:600;letter-spacing:3px"}
+Cs{"top>meta","color:#a7aaaf"}
+Cs{"scene","position:relative;isolation:isolate;overflow:hidden;border-radius:26px;height:clamp(390px,58vh,640px);background:linear-gradient(165deg,#745c9b,#ed887a 43%,#ffcb8c 65%,#513858)"}
+Cs{"scene/before","position:absolute;inset:0;background:linear-gradient(145deg,#161539,#454e97 49%,#da84aa);opacity:0;transition:opacity 700ms"}
+Cs{"scene/before","when=night:checked","opacity:1"}
+Cs{"sun","position:absolute;right:18%;top:14%;width:clamp(95px,17vw,195px);aspect-ratio:1;border-radius:50%;background:#ffe5a2;box-shadow:0 0 90px #ffae65;transition:all 700ms"}
+Cs{"sun","when=night:checked","background:#f6eeff;box-shadow:0 0 70px #bbb9ff;transform:translate(24px,-12px) scale(.7)"}
+Cs{"sun/after","position:absolute;inset:-28%;border:1px solid #ffffff47;border-radius:50%"}
+Cs{"ridge","position:absolute;inset:15% 0 0;clip-path:polygon(0 42%,14% 12%,25% 36%,34% 21%,56% 55%,71% 34%,82% 45%,100% 20%,100% 100%,0 100%)"}
+Cs{"far","background:linear-gradient(150deg,#723b67,#c47072)"}
+Cs{"far","when=night:checked","background:#414477"}
+Cs{"near","top:31%;transform:scaleX(-1);background:linear-gradient(150deg,#302043,#56314c)"}
+Cs{"near","when=night:checked","background:#1d224b"}
+Cs{"lake","position:absolute;inset:67% 0 0;background:linear-gradient(90deg,#30203f,#764663 53%,#ef967d 74%,#68405f);transition:opacity 500ms;opacity:0"}
+Cs{"lake","when=water:checked","opacity:1"}
+Cs{"lake","when=night:checked","background:linear-gradient(90deg,#151935,#32305c 62%,#8c83bf 77%,#292751)"}
+Cs{"lake/after","position:absolute;inset:0;background:repeating-linear-gradient(178deg,transparent 0 7px,#ffffff1a 8px,transparent 9px 16px);background-size:140% 140%"}
+Cs{"lake/after","motion&when=water:checked","animation:x-flow 12s linear infinite alternate"}
+Kf{"x-flow",0,"background-position:0% 0%"}
+Kf{"x-flow",100,"background-position:100% 100%"}
+Cs{"scene/after","position:absolute;inset:0;background:linear-gradient(transparent 46%,#120c26aa);pointer-events:none"}
+Cs{"caption","position:absolute;bottom:9%;left:6%;z-index:1;transition:opacity 300ms"}
+Cs{"caption","when=clean:checked","opacity:0"}
+Cs{"title","font-family:Georgia,serif;font-size:clamp(36px,7vw,88px);letter-spacing:-.05em;font-weight:400;line-height:1.1;margin-top:8px"}
+Cs{"controls","display:grid;grid-template-columns:repeat(3,1fr);gap:12px"}
+Cs{"setting","padding:18px 22px;background:#1b1c20;border:1px solid #34353a;border-radius:16px;position:relative"}
+Cs{"label","font-size:14px;font-weight:500"}
+Cs{"setting/input","position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:1;margin:0"}
+Cs{"setting/before","position:absolute;right:21px;width:40px;height:24px;border-radius:30px;background:#454850"}
+Cs{"setting/after","width:18px;height:18px;border-radius:50%;background:white;transform:translateX(-18px);transition:transform 200ms"}
+Cs{"setting/before","has-checked","background:#ecaa7a"}
+Cs{"setting/after","has-checked","transform:translateX(-2px);background:#262022"}
+Cs{"setting","focus-within","outline:2px solid #ffca9e"}
+Cs{"setting","hoverable&hover","border-color:#838691"}
+Cs{"controls","<=740","grid-template-columns:1fr"}
+Cs{"scene","<=740","height:52vh;min-height:320px"}
+Cs{"sun,caption,lake","reduce","transition:none"}
+Cs{"scene/before,setting/after","reduce","transition:none"}

@@ -52,7 +52,7 @@ test('native CSS and ECMAScript bundle files and retain compact runtime where ap
   assert(output.includes((await loadShell(true)).hash));
   assert(!output.includes((await loadShell(false)).hash));
   const expanded = await web(parse(program + 'Nm{0,1,1,0}'), {sourceDirectory:project});
-  assert(expanded.includes((await loadShell(false)).hash));
+  assert(expanded.includes((await loadShell(false, false, false, false, false, false, false, [])).hash));
   await assert.rejects(() => web(ir, {sourceDirectory:project, host:'android'}), {code:'XNY-E011'});
   await assert.rejects(() => loadProgram(join(project, 'skin.xtyc')), {code:'XNY-E010'});
 });

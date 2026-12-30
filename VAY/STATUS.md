@@ -1,3 +1,9 @@
+# VAY 0.23.0 verification
+
+91 Linux tests passed. Windows passed 87 of 91. Three symlink creation checks required additional permissions and one path assertion compared a short path with its expanded form. Chrome passed the offline Canvas workflow. See [adapter coverage](docs/CORE.md).
+
+## Previous release
+
 # VAY 0.22.0 verification
 
 - The CLI reports VAY 0.22.0. Canonical files are .vay, .vayc, .vays, .vaya, .vaylib, .vayjslib and .vayb. Examples, Spindle source, documentation and new scaffolds use VAY. Released Vey, XNY and XTY source conventions continue to load. Opcode IDs and runtime protocol identifiers remain compatible.

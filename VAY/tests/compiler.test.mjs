@@ -37,7 +37,7 @@ test('CLI can scaffold, verify, encode and build a fresh project', async t => {
   const xny = (...args) => process.platform === 'win32'
     ? run(process.execPath, [cli, ...args], {cwd})
     : run(cli, args, {cwd});
-  assert.equal((await xny('--version')).stdout, 'VAY 0.22.0\n');
+  assert.equal((await xny('--version')).stdout, 'VAY 0.23.0\n');
   await xny('init');
   await assert.rejects(xny('init'), {code: 1});
   await xny('check', 'app.vay', '--policy', 'strict');
@@ -69,7 +69,10 @@ test('CLI can scaffold, verify, encode and build a fresh project', async t => {
   const {stdout} = await xny('build', 'app.vayb', '--target', 'web', '--policy', 'strict');
   const html = await readFile(stdout.trim(), 'utf8');
   assert.match(html, /Content-Security-Policy/);
-  assert.match(html, /id="root" data-xny=/);
+  assert.match(html, /id="root"><main/);
+  assert.match(html, /class="counter"/);
+  assert.doesNotMatch(html, /data-xny=/);
+  assert.ok(Buffer.byteLength(html) < 30000);
   await writeFile(join(cwd, 'invalid.vay'), 'not an XNY program');
   await assert.rejects(xny('check', 'invalid.vay'), error => {
     assert.equal(error.code, 1);

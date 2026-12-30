@@ -2,7 +2,7 @@
   <img src=".github/vay-banner.webp" width="100%" alt="نشان وَی با نماد زاویه‌دار سبز روی زمینهٔ مشکی" />
 
   <p><strong>زبان برنامه‌نویسی و کامپایلر برای ساخت برنامه‌های تعاملی</strong></p>
-  <p>وب · ویندوز · اندروید</p>
+  <p>وب · ویندوز · لینوکس · اندروید</p>
 
   <p>
     <a href="#شروع-سریع"><img alt="شروع سریع" src="https://img.shields.io/badge/%D8%B4%D8%B1%D9%88%D8%B9%20%D8%B3%D8%B1%DB%8C%D8%B9-CBFF28?style=for-the-badge"></a>
@@ -11,7 +11,7 @@
     <a href="README.md"><img alt="راهنمای انگلیسی" src="https://img.shields.io/badge/%D8%B1%D8%A7%D9%87%D9%86%D9%85%D8%A7%DB%8C%20%D8%A7%D9%86%DA%AF%D9%84%DB%8C%D8%B3%DB%8C-252B35?style=for-the-badge"></a>
   </p>
 
-  <p><strong>نسخهٔ ۰٫۲۲٫۰</strong> · در حال توسعه · <a href="LICENSE">مجوز ام‌آی‌تی</a></p>
+  <p><strong>نسخهٔ ۰٫۲۳٫۰</strong> · در حال توسعه · <a href="LICENSE">مجوز ام‌آی‌تی</a></p>
 </div>
 
 ## شروع سریع
@@ -86,3 +86,5 @@ node ../VAY/cli.mjs build spindle.vay --target web --policy strict
 ## مجوز
 
 وَی با [مجوز ام‌آی‌تی](LICENSE) منتشر می‌شود. دارایی‌های شخص ثالث همراه پروژه، مجوزهای خودشان را دارند.
+
+[راهنمای هسته و پایگاه‌های داده](VAY/docs/CORE.md) · [مرجع زبان و رنگ‌بندی‌ها](VAY/docs/REFERENCE.md)
