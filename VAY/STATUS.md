@@ -169,3 +169,4 @@ The supplied reference catalog contains 10,394 distinct candidate URLs, includin
 ## VAY DB host preview
 
 Windows, Node 24.11.0. Standalone source 511723c. The CLI, host read-only adapter, parameter binding, dashboard bytecode and removal passed integration testing. Chrome storage smoke passed. Windows regression suite passed 88 of 92 tests. Four filesystem tests failed in component, host, library and project path handling. One local run on 12,408 icon metadata rows took 47.36 ms for writes and 128.27 ms for checked warm lookups. Database files occupied 2,691,072 bytes before closing. No distributed-scale validation or production security audit.
+VAY DB ab9bc7e7a0cec096cfa2bdd69349431453d9e57e guards active backups and invalid JSON writes. Windows Node 24.11, 12408 records, 63 ms batch writes and 121 ms checked reads. Plugin registration now snapshots hooks.

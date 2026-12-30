@@ -5,6 +5,13 @@ import {isDeepStrictEqual} from 'node:util';
 
 // Plugins are trusted host code. VAY source cannot select a module to load.
 export function createCompiler(plugins = []) {
+  plugins = Array.from(plugins, plugin => plugin && Object.freeze({
+    api: plugin.api, name: plugin.name,
+    ...Object.fromEntries(['transform','check','emit'].filter(key=>plugin[key]!==undefined).map(key=>{
+      if(typeof plugin[key]!=='function') throw new TypeError('Invalid compiler hook: '+key);
+      return [key,plugin[key].bind(plugin)];
+    }))
+  }));
   const names = new Set();
   for (const plugin of plugins) {
     if (plugin?.api !== 1 || !/^[a-z][a-z0-9-]*$/.test(plugin.name ?? '') || names.has(plugin.name) ||

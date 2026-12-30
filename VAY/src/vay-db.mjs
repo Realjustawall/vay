@@ -33,6 +33,7 @@ export class VayDB {
   #cache;
   #readonly;
   #closed = false;
+  #busy = false;
   #hits = 0;
   #misses = 0;
   constructor(directory,{readOnly=false,maxOpen=4,cacheKiB=1024}={}) {
@@ -45,6 +46,7 @@ export class VayDB {
     if(!lstatSync(this.#root).isDirectory()) throw new Error('Expected a direct directory');
   }
   #check(write=false) {
+    if(this.#busy) throw new Error('Backup in progress');
     if(this.#closed) throw new Error('Database closed');
     if(write && this.#readonly) throw new Error('Read-only database');
   }
@@ -53,6 +55,7 @@ export class VayDB {
     const name='v1-'+index+'.sqlite';
     if(this.#open.has(name)) {
       this.#hits++;
+      if(this.#open.size===1) return this.#open.get(name);
       const part=this.#open.get(name);
       this.#open.delete(name);
       this.#open.set(name,part);
@@ -107,7 +110,11 @@ export class VayDB {
     const values=rows.map(({id,tag='',value})=>{
       const n=key(id);
       if(n/width!==index) throw new Error('Atomic batch crosses partition boundary');
-      const body=JSON.stringify(value);
+      const body=JSON.stringify(value,(_,v)=>{
+        if(typeof v==='number' && !Number.isFinite(v) || ['undefined','function','symbol'].includes(typeof v))
+          throw new TypeError('Expected JSON-compatible values');
+        return v;
+      });
       if(!body || Buffer.byteLength(body)>65536 || (bytes+=Buffer.byteLength(body))>8388608)
         throw new Error('Value or batch too large');
       return [n,tagOf(tag),body];
@@ -153,7 +160,9 @@ export class VayDB {
     const indices=this.#indices();
     for(const index of indices) {
       const db=this.#partition(index).db;
-      await backup(db,join(target,'v1-'+index+'.sqlite'));
+      this.#busy=true;
+      try { await backup(db,join(target,'v1-'+index+'.sqlite')); }
+      finally { this.#busy=false; }
     }
     const copy=new VayDB(target,{readOnly:true});
     try {return copy.check();} finally {copy.close();}
@@ -192,5 +201,5 @@ export class VayDB {
     return rows;
   }
   stats(){return {open:this.#open.size,hits:this.#hits,misses:this.#misses,cacheKiB:this.#cache};}
-  close(){for(const part of this.#open.values())part.db.close();this.#open.clear();this.#closed=true;}
+  close(){if(this.#busy) throw new Error("Backup in progress");for(const part of this.#open.values())part.db.close();this.#open.clear();this.#closed=true;}
 }

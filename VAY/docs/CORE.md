@@ -84,7 +84,7 @@ Ui{"initials","team","Contributors","Sam|Alex|Robin"}
 
 ## VAY DB preview
 
-[Standalone source and limits](https://github.com/Realjustawall/vay-db/tree/511723cf16c98135575c5ea6835a6748148d6de2)
+[Standalone source and limits](https://github.com/Realjustawall/vay-db/tree/ab9bc7e7a0cec096cfa2bdd69349431453d9e57e)
 
 Run from VAY with Node 24. This adapter runs on the host. A compiled dashboard contains a static snapshot.
 

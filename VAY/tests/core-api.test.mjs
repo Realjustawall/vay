@@ -33,3 +33,11 @@ test('database adapters close on callback failure',async ()=>{
   assert.ok(closed);
   await assert.rejects(connect('constructor',{}),/Unknown database/);
 });
+test('plugin registration is stable and rejects malformed hooks early',async ()=>{
+  const plugins=[{name:'first',api:1,emit:()=>1}];
+  const compiler=createCompiler(plugins);
+  plugins[0].emit=()=>2;
+  plugins.push({api:0});
+  assert.equal((await compiler.compile('@A.Cn{}')).artifacts.get('first'),1);
+  assert.throws(()=>createCompiler([{name:'bad',api:1,check:true,emit:()=>1}]));
+});
