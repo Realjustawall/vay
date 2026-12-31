@@ -7,6 +7,7 @@
 #include <climits>
 #include <cstdio>
 #include <cctype>
+#include <charconv>
 #include "templates.h"
 #include "runtime.h"
 #include <map>
@@ -40,11 +41,12 @@ struct Compiler {
   require(isdigit((unsigned char)src[pos]),"Expected integer");
   while(isdigit((unsigned char)src[pos]))++pos;
   require(pos-start<=11,"Integer out of range");
-  long long v=stoll(src.substr(start,pos-start));
-  require(v>=-2147483647 && v<=INT_MAX,"Integer out of range");
-  return (int)v;
+  int v=0;
+  auto parsed=from_chars(src.data()+start,src.data()+pos,v);
+  require(parsed.ec==errc()&&parsed.ptr==src.data()+pos&&v!=INT_MIN,"Integer out of range");
+  return v;
  }
- int reg(){int n=number();require(n>=0&&n<regs,"Invalid register");return n;}
+ #include "names.inc"
  S str(){
   expect('"');S result;
   while(pos<src.size()){
@@ -96,6 +98,7 @@ struct Compiler {
    else if(op=="Canvas"&&visual&&count==2){cw=val(100,4096);ch=arg(100,4096);canvasMode=true;}
    else if(op=="Cn"){require(count==1,"Cn must start scene");visual=true;} else if(op=="A"&&count==1){str();visual=true;}
    else if(visual||op=="Th"||op=="Kit"){require(!regs&&program.empty(),"Unexpected scene");visual=true;visualOp(op);}
+   else if(op=="Let"||op=="Input"||op=="Show"||op=="On")binding(op);
    else if(op=="T"||op=="Tx")row(op=="T"?Kind::TITLE:Kind::TEXT,str());
    else if(op=="El"){
     auto tag=str();expect(',');str();expect(',');
@@ -167,12 +170,33 @@ int wmain(int argc,wchar_t** argv){
   if(argc==3&&!wcscmp(argv[1],L"inspect")){inspect(argv[2]);return 0;}
   bool native=argc>=2&&!wcscmp(argv[1],L"build-native");
   if(native)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-gtk-x64|linux-x86|linux-x64|linux-arm64|android-jni-source|android-arm64-abi-probe");
-  bool check=report||(argc==3&&!wcscmp(argv[1],L"check"));
+  bool analyze=argc==3&&!wcscmp(argv[1],L"analyze");
+  bool check=analyze||report||(argc==3&&!wcscmp(argv[1],L"check"));
   bool ref=argc==4&&!wcscmp(argv[1],L"build-c");
-  require(native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose file.vay | vay build|build-c file.vay output.exe");
+  require(native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose|analyze file.vay | vay build|build-c file.vay output.exe");
   FILE* file=_wfopen(argv[2],L"rb");require(file,"Cannot read source");
   fseek(file,0,SEEK_END);long size=ftell(file);rewind(file);if(size<=0||size>4194304){fclose(file);throw runtime_error("Invalid source size");}c.src.resize(size);size_t len=fread(&c.src[0],1,c.src.size(),file);bool bad=ferror(file);fclose(file);
   require(!bad&&len==size_t(size),"Source too large or unreadable");c.src.resize(len);phase="parse";c.parse();phase="ir";c.finalize();phase="asset";c.attach(argv[2],L"");
+  if(analyze){
+   verifyForm(c);
+   printf("{\"schema\":1,\"family\":\"form\",\"slots\":[");
+   for(size_t i=0;i<c.initial.size();++i){
+    S name;
+    for(const auto& entry:c.names)if(entry.second==int(i))name=entry.first;
+    printf("%s{\"id\":%zu,\"name\":%s,\"initial\":%d}",i?",":"",i,json(name).c_str(),c.initial[i]);
+   }
+   printf("],\"rows\":[");
+   const char* kind[]={"text","title","input","output","add","set","calc"};
+   for(size_t i=0;i<c.program.size();++i){
+    const auto& r=c.program[i];
+    printf("%s{\"byte\":%zu,\"kind\":\"%s\",\"label\":%s",i?",":"",r.source,kind[int(r.kind)],json(r.label).c_str());
+    if(r.kind>=Compiler::Kind::INPUT)printf(",\"slot\":%d",r.slot);
+    if(r.kind==Compiler::Kind::CALC)printf(",\"operands\":[%d,%d],\"operator\":\"%c\"",r.a,r.b,"+-*/"[r.op]);
+    if(r.kind==Compiler::Kind::SET||r.kind==Compiler::Kind::ADD)printf(",\"immediate\":%d",r.a);
+    putchar('}');
+   }
+   puts("]}");return 0;
+  }
   if(native){
    phase="native";
    fprintf(stderr,"backend=native experimental target=%ls fallback=disabled\n",argv[4]);

@@ -1,0 +1,7 @@
+@A.T{"Invoice"}
+Input{price=15,"Unit price"}
+Input{qty=3,"Quantity"}
+Let{total=0}
+Show{total,"Total"}
+On{"Calculate",total=price*qty}
+B{qty,1,0}
