@@ -59,10 +59,13 @@ double values[]={
   code+="{"+to_string(int(r.kind))+","+escaped(r.label)+","+to_string(r.slot)+","+to_string(r.a)+","+to_string(r.b)+","+to_string(r.op)+"},\n";
  return code+"};\nconst __SIZE_TYPE__ vay_count=sizeof(rows)/sizeof(*rows);\nvoid *controls[sizeof(rows)/sizeof(*rows)];\n";
 }
-// Linux CLI adapter for the verified, single-worker i32 sum operation.
+// Linux CLI adapter for the verified, parallel i32 sum operation.
 static S linuxReduction(const Compiler& c){
- require(c.workers==1&&!c.network,"Native Linux executable requires single-worker file reduction");
- return R"VAY(
+ require(c.workers>=1&&c.workers<=16&&!c.network,"Native Linux executable requires file reduction");
+ return "#define VAY_JOBS "+to_string(c.workers)+"\n"+R"VAY(
+#define _FILE_OFFSET_BITS 64
+#include <pthread.h>
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -74,6 +77,24 @@ static int64_t sum(const int32_t *data, size_t n){
  int64_t total=0;
  for(size_t i=0;i<n;i++)total+=data[i];
  return total;
+}
+typedef struct {int fd;off_t start,end;int64_t value;int done;} Task;
+static void *reduce_slice(void *ptr){
+ Task *t=ptr;
+ int32_t *buf=malloc(65536);
+ if(!buf)return NULL;
+ for(off_t off=t->start;off<t->end;){
+  size_t bytes=t->end-off<65536?(size_t)(t->end-off):65536;
+  for(size_t have=0;have<bytes;){
+   ssize_t got=pread(t->fd,(char*)buf+have,bytes-have,off+have);
+   if(got<0&&errno==EINTR)continue;
+   if(got<=0){free(buf);return NULL;}
+   have+=(size_t)got;
+  }
+  t->value+=sum(buf,bytes/4);
+  off+=bytes;
+ }
+ free(buf);t->done=1;return NULL;
 }
 int main(int argc,char** argv){
  if(argc!=2)return 2;
@@ -87,19 +108,25 @@ int main(int argc,char** argv){
  if(fstat(fd,&st)||!S_ISREG(st.st_mode)||st.st_size<0||st.st_size>(1LL<<32)||st.st_size%4){
   close(fd);return 2;
  }
- static int32_t data[16384];
  int64_t total=0;
- for(off_t left=st.st_size;left>0;){
-  size_t bytes=left<sizeof(data)?(size_t)left:sizeof(data);
-  for(size_t have=0;have<bytes;){
-   ssize_t n=read(fd,(char*)data+have,bytes-have);
-   if(n<0&&errno==EINTR)continue;
-   if(n<=0){close(fd);return 3;}
-   have+=(size_t)n;
-  }
-  total+=sum(data,bytes/4);left-=bytes;
+ Task tasks[VAY_JOBS]={0};
+ pthread_t threads[VAY_JOBS];
+ off_t words=st.st_size/4;
+ unsigned n=(unsigned)((st.st_size+262143)/262144);
+ if(n>VAY_JOBS)n=VAY_JOBS;
+ unsigned started=0;
+ for(unsigned i=0;i<n;i++){
+  tasks[i]=(Task){fd,(words*i/n)*4,(words*(i+1)/n)*4,0,0};
+  if(n==1)reduce_slice(&tasks[i]);
+  else if(pthread_create(&threads[i],NULL,reduce_slice,&tasks[i]))break;
+  started++;
  }
- close(fd);
+ int ok=started==n;
+ for(unsigned i=0;i<started;i++){
+  if(n>1&&pthread_join(threads[i],NULL))return 3;
+  ok&=tasks[i].done;total+=tasks[i].value;
+ }
+ close(fd);if(!ok)return 3;
  printf("{\"count\":%llu,\"sum\":%lld}\n",(unsigned long long)st.st_size/4,(long long)total);
  return 0;
 }
@@ -107,7 +134,8 @@ int main(int argc,char** argv){
 }
 static void crossModule(const Compiler& c,const wstring& target,const wstring& dest){
  const bool android=target==L"android-arm64-abi-probe";
- require(android||target==L"linux-x64"||target==L"linux-arm64","Unsupported native target");
+ const bool x86=target==L"linux-x86";
+ require(android||x86||target==L"linux-x64"||target==L"linux-arm64","Unsupported native target");
  bool executable=c.workers&&!android;
  if(executable)require(dest.size()>4&&dest.substr(dest.size()-4)==L".elf","Expected .elf executable");
  else require(dest.size()>3&&dest.substr(dest.size()-3)==L".so","Expected .so module");
@@ -121,13 +149,13 @@ static void crossModule(const Compiler& c,const wstring& target,const wstring& d
  Temp source(dir),stage(full);
  source.write(code.data(),code.size());
  wstring in=L"\""+wstring(source.name)+L"\"",out=L"\""+wstring(stage.name)+L"\"";
- auto triple=android?L"aarch64-linux-android":target==L"linux-x64"?L"x86_64-linux-musl":L"aarch64-linux-musl";
+ auto triple=x86?L"x86-linux-musl":android?L"aarch64-linux-android":target==L"linux-x64"?L"x86_64-linux-musl":L"aarch64-linux-musl";
  // Freestanding ELF with no libc imports. Android target ABI probe only, not an APK.
- auto status=executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-Os",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
+ auto status=executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-pthread",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-Os",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
  require(status==0,"Native link failed");
  unsigned char hdr[64]={};FILE* f=_wfopen(stage.name,L"rb");require(f,"Missing module");
  auto got=fread(hdr,1,64,f);fclose(f);
- require(got==64&&!memcmp(hdr,"\177ELF\2\1\1",7)&&hdr[16]==(executable?2:3)&&!hdr[17]&&hdr[18]==(target==L"linux-x64"?62:183)&&!hdr[19],"Unexpected ELF class or target");
+ require(got==64&&!memcmp(hdr,"\177ELF",4)&&hdr[4]==(x86?1:2)&&hdr[5]==1&&hdr[6]==1&&hdr[16]==(executable?2:3)&&!hdr[17]&&hdr[18]==(x86?3:target==L"linux-x64"?62:183)&&!hdr[19],"Unexpected ELF class or target");
  require(MoveFileW(stage.name,dest.c_str()),"Cannot publish module");
 }
 
