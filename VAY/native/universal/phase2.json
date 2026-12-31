@@ -126,7 +126,10 @@
   },
   "android": {
     "debug": "APK signed, 4 ABI libraries generated, Java JNI host probe passed. No physical device.",
-    "emulator": "AOSP API 26 x86 booted with WHPX in 40.465 s. adb devices empty, no app installation or execution verified."
+    "emulator": "AOSP API 26 x86, WHPX, Android Emulator 36.5.11. ADB ports 5556,5557. Debug APK installed and dev.vay.form/.Form launched, primaryCpuAbi=x86.",
+    "functional": "verify_device.py: 15 and 3 -> 18, 12, 45, 5. Rotation preserved 5. Division by zero and empty input preserved 5 with error messages.",
+    "memory": "Single dumpsys meminfo sample during calculator test: total PSS 12791 KiB, native heap private dirty 1856 KiB. No GPU or peak measurement.",
+    "limits": "No ARM device execution, no production qualification. Earlier emulator configuration crashed Android SystemUI, rerun with hw.mainKeys=no."
   },
   "studio": "Local Studio 5f582977a670367f64121fab53293c25e8958281 WM_COMMAND worker outputs checked for windows-x64, linux-gtk-x64, android-jni-source, android-arm64-abi-probe. VAY Perfect tests for Android, GTK and Surface passed under core lock at 07c0f77.",
   "files": {

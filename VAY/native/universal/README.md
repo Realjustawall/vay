@@ -39,7 +39,18 @@ Run native/universal/android/build.ps1 -Compiler $cc -Source examples/calculator
 
 Studio migration/universal-01 commit 5f58297 in the separate Studio repository supports Shift+Build or Ctrl+Shift+B. Place the trusted experimental executable as vay-experimental.exe alongside the pinned stable compiler. Regular builds use the stable compiler. Worker tests checked four output types. Android JNI source and the ARM64 probe do not install an APK. Studio deployment and native debugging are pending. Commit 07c0f77 adds VAY Perfect search entries and skill guidance.
 
-Next Android task: restore the host ADB transport on an isolated emulator. Emulator 36.5.11 with API 26 x86 booted under WHPX but failed to expose the selected port pair. No physical device was attached. Once visible, install form-debug.apk, start dev.vay.form/.Form and exercise 15 and 3, invalid input, rotation and process restart. An emulator boot alone is not an application test.
+### Android execution
+
+Use a dedicated unlocked portrait emulator with soft navigation keys. The tested API 26 x86 AOSP image used hw.mainKeys=no, 480 x 800 at 160 dpi and explicit emulator arguments -ports 5556,5557. With -port alone the guest booted without an ADB transport here. The first hardware key configuration also produced a SystemUI exception. Wait for sys.boot_completed=1 and the user to unlock. Install the calculator APK built from examples/calculator.vay on this test instance only.
+
+~~~powershell
+adb -s emulator-5556 install -r "$freshOutput/form-debug.apk"
+python native/universal/android/verify_device.py emulator-5556
+~~~
+
+The test force-stops the sample application, uses real accessibility bounds, taps and text input, rotates to landscape and restores rotation settings. It checks four results, error strings and retained state. This exercises the x86 JNI library and Android widgets only. No physical device, ARM Android execution, AAB, NDK path, GPU surface or media session has been certified.
+
+Next implement an independent ARM64 run using a trusted NDK build, repeat the UI test and add process death and recreation coverage. Continue Linux Wayland, audio and Surface parity before promoting any target.
 
 ## Phase 1 scope (historical)
 
