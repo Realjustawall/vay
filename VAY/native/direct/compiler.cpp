@@ -166,7 +166,7 @@ int wmain(int argc,wchar_t** argv){
   }
   if(argc==3&&!wcscmp(argv[1],L"inspect")){inspect(argv[2]);return 0;}
   bool native=argc>=2&&!wcscmp(argv[1],L"build-native");
-  if(native)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-x86|linux-x64|linux-arm64|android-arm64-abi-probe");
+  if(native)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-gtk-x64|linux-x86|linux-x64|linux-arm64|android-arm64-abi-probe");
   bool check=report||(argc==3&&!wcscmp(argv[1],L"check"));
   bool ref=argc==4&&!wcscmp(argv[1],L"build-c");
   require(native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose file.vay | vay build|build-c file.vay output.exe");
@@ -190,7 +190,7 @@ int wmain(int argc,wchar_t** argv){
    *base=0;
    Temp source(temp),obj(temp),stage(full);
    bool direct=!native&&sizeof(void*)==8&&!ref&&!c.visual&&!c.workers;
-   auto code=native?nativeWindows(c):c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
+   auto code=native?formData(c,true):c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
    source.write(code.data(),code.size());
    auto quote=[](wstring path){return L"\""+path+L"\"";};
    wstring in=quote(source.name),out=quote(stage.name);

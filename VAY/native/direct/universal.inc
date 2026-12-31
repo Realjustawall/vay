@@ -46,7 +46,7 @@ static int in_range(double v){return v>=-9007199254740991.0&&v<=9007199254740991
 }
 // Only the application data and straight-line event blocks vary per build.
 // The compiler embeds the ABI-matched Windows host at toolchain build time.
-static S nativeWindows(const Compiler& c){
+static S formData(const Compiler& c,bool windows){
  S code=formModule(c);
  code+=R"ROWS(
 typedef struct { int kind; const char *label; int slot,a,b,op; } Row;
@@ -57,6 +57,7 @@ double values[]={
  code+="};\nconst Row rows[]={\n";
  for(const auto& r:c.program)
   code+="{"+to_string(int(r.kind))+","+escaped(r.label)+","+to_string(r.slot)+","+to_string(r.a)+","+to_string(r.b)+","+to_string(r.op)+"},\n";
+ if(!windows)return code+"};\n"+gtkHost;
  return code+"};\nconst __SIZE_TYPE__ vay_count=sizeof(rows)/sizeof(*rows);\nvoid *controls[sizeof(rows)/sizeof(*rows)];\n";
 }
 // Linux CLI adapter for the verified, parallel i32 sum operation.
@@ -133,14 +134,15 @@ int main(int argc,char** argv){
 )VAY";
 }
 static void crossModule(const Compiler& c,const wstring& target,const wstring& dest){
+ const bool gtk=target==L"linux-gtk-x64";
  const bool android=target==L"android-arm64-abi-probe";
  const bool x86=target==L"linux-x86";
- require(android||x86||target==L"linux-x64"||target==L"linux-arm64","Unsupported native target");
- bool executable=c.workers&&!android;
+ require(gtk||android||x86||target==L"linux-x64"||target==L"linux-arm64","Unsupported native target");
+ bool executable=gtk||(c.workers&&!android);
  if(executable)require(dest.size()>4&&dest.substr(dest.size()-4)==L".elf","Expected .elf executable");
  else require(dest.size()>3&&dest.substr(dest.size()-3)==L".so","Expected .so module");
  require(GetFileAttributesW(dest.c_str())==INVALID_FILE_ATTRIBUTES,"Output exists");
- auto code=executable?linuxReduction(c):formModule(c);
+ auto code=gtk?formData(c,false):executable?linuxReduction(c):formModule(c);
  const wchar_t* zig=_wgetenv(L"VAY_ZIG");
  require(zig&&wcslen(zig)>3&&zig[1]==L':'&&GetFileAttributesW(zig)!=INVALID_FILE_ATTRIBUTES,"Set VAY_ZIG to the absolute Zig executable path");
  WCHAR dir[MAX_PATH]={},full[MAX_PATH]={},*base=nullptr;
@@ -151,11 +153,17 @@ static void crossModule(const Compiler& c,const wstring& target,const wstring& d
  wstring in=L"\""+wstring(source.name)+L"\"",out=L"\""+wstring(stage.name)+L"\"";
  auto triple=x86?L"x86-linux-musl":android?L"aarch64-linux-android":target==L"linux-x64"?L"x86_64-linux-musl":L"aarch64-linux-musl";
  // Freestanding ELF with no libc imports. Android target ABI probe only, not an APK.
- auto status=executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-pthread",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-Os",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
+ wstring search;
+ if(gtk){
+  const wchar_t* sdk=_wgetenv(L"VAY_GTK_LIB");
+  require(sdk&&wcslen(sdk)>3&&sdk[1]==L':',"Set VAY_GTK_LIB to the x64 GTK linker directory");
+  search=L"\"-L"+wstring(sdk)+L"\"";
+ }
+ auto status=gtk?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",L"x86_64-linux-gnu",L"-x",L"c",L"-Os",L"-s",L"-fno-pie",L"-no-pie",in.c_str(),search.c_str(),L"-lgtk-3",L"-lgobject-2.0",L"-lglib-2.0",L"-o",out.c_str(),(wchar_t*)0):executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-pthread",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-Os",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
  require(status==0,"Native link failed");
  unsigned char hdr[64]={};FILE* f=_wfopen(stage.name,L"rb");require(f,"Missing module");
  auto got=fread(hdr,1,64,f);fclose(f);
- require(got==64&&!memcmp(hdr,"\177ELF",4)&&hdr[4]==(x86?1:2)&&hdr[5]==1&&hdr[6]==1&&hdr[16]==(executable?2:3)&&!hdr[17]&&hdr[18]==(x86?3:target==L"linux-x64"?62:183)&&!hdr[19],"Unexpected ELF class or target");
+ require(got==64&&!memcmp(hdr,"\177ELF",4)&&hdr[4]==(x86?1:2)&&hdr[5]==1&&hdr[6]==1&&hdr[16]==(executable?2:3)&&!hdr[17]&&hdr[18]==(x86?3:(gtk||target==L"linux-x64")?62:183)&&!hdr[19],"Unexpected ELF class or target");
  require(MoveFileW(stage.name,dest.c_str()),"Cannot publish module");
 }
 
