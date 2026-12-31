@@ -257,7 +257,7 @@ static void draw(int w,int h,int band=-1){
     }
     g.Restore(fontState);continue;
    }
-   Font font(icon?L"Segoe Fluent Icons":textFace(v.b>=600),size,!icon&&(v.b>=700||(faceId&&v.b>=600))?FontStyleBold:FontStyleRegular,UnitPixel);
+   Font font(icon?L"Segoe Fluent Icons":textFace(v.b>=600),size,!icon&&v.b>=600?FontStyleBold:FontStyleRegular,UnitPixel);
 #else
    Font font(icon?L"Segoe Fluent Icons":v.b==600?L"Segoe UI Semibold":L"Segoe UI",size,v.b>=700?FontStyleBold:FontStyleRegular,UnitPixel);
 #endif
@@ -418,7 +418,7 @@ static void musicMenu(HWND hwnd,bool settings){
   }
   faceId=pick-20;
   if(library){
-   HFONT next=CreateFontW(-15,0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(false));
+   HFONT next=CreateFontW(-15,0,0,0,600,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(false));
    if(next){
     for(HWND child=GetWindow(library,GW_CHILD);child;child=GetWindow(child,GW_HWNDNEXT))
      SendMessageW(child,WM_SETFONT,(WPARAM)next,TRUE);

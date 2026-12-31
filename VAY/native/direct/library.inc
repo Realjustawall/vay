@@ -16,13 +16,13 @@
 #include <cstdio>
 using Text=std::wstring;
 struct Song{Text path,artist,album,title;unsigned long long time=0,seconds=0;};
-static const WCHAR* faces[]={L"Segoe UI",L"Arial",L"Verdana",L"Tahoma",L"Calibri"};
+static const WCHAR* faces[]={L"Segoe UI Semibold",L"Arial",L"Verdana",L"Tahoma",L"Calibri"};
 static std::atomic<int> minimumSeconds{10};
 static int faceId=0,interval=40;
 static Text preferences;
 static Text where,cache;
 static const WCHAR* textFace(bool strong){
- return faceId?faces[faceId]:strong?L"Segoe UI Semibold":L"Segoe UI";
+ return !faceId&&strong?L"Segoe UI":faces[faceId];
 }
 static void loadPreferences(){
  preferences=cache;preferences+=L".vayfy.ini";
@@ -618,7 +618,7 @@ static bool popupMessage(UINT msg,LPARAM data){
  SetDCBrushColor(dc,d->itemState&ODS_SELECTED?RGB(57,57,57):RGB(32,32,32));
  FillRect(dc,&d->rcItem,(HBRUSH)GetStockObject(DC_BRUSH));
  SetBkMode(dc,TRANSPARENT);SetTextColor(dc,d->itemState&ODS_DISABLED?RGB(150,150,150):RGB(245,245,245));
- HFONT font=CreateFontW(-15,0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(true));
+ HFONT font=CreateFontW(-15,0,0,0,600,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(true));
  SelectObject(dc,font);RECT r=d->rcItem;r.left+=10;
  UINT flags=DT_SINGLELINE|DT_VCENTER|DT_NOPREFIX;
  if(d->itemState&ODS_CHECKED)DrawTextW(dc,L"\x2713",1,&r,flags);
@@ -683,7 +683,7 @@ static void block(Graphics& g,int x,int y,int w,int h,int r,Color c){
 }
 static void caption(Graphics& g,int x,int y,int w,int h,int px,const Text& t,Color c,bool bold=false,bool center=false,bool icon=false){
  if(w<2)return;
- SolidBrush ink(c);Font f(icon?L"Segoe Fluent Icons":textFace(bold),float(px),bold&&(faceId||px>=22)?FontStyleBold:FontStyleRegular,UnitPixel);
+ SolidBrush ink(c);Font f(icon?L"Segoe Fluent Icons":textFace(bold),float(px),bold&&!icon?FontStyleBold:FontStyleRegular,UnitPixel);
  StringFormat fmt(StringFormat::GenericTypographic());
  fmt.SetFormatFlags(StringFormatFlagsNoWrap);fmt.SetTrimming(StringTrimmingEllipsisCharacter);
  fmt.SetAlignment(center?StringAlignmentCenter:StringAlignmentNear);fmt.SetLineAlignment(StringAlignmentCenter);
@@ -853,7 +853,7 @@ static void paintControl(HWND h,HDC dc){
  }
 
  const WCHAR* icons[]={L"",L"\ue8b7",L"\ue7f8",L"\ue72c",L"\ue768",L"\ue8e5"};
- Font font(textFace(true),15,FontStyleRegular,UnitPixel);RectF bounds;
+ Font font(textFace(true),15,FontStyleBold,UnitPixel);RectF bounds;
  g.MeasureString(title,-1,&font,PointF(0,0),StringFormat::GenericTypographic(),&bounds);
  int x=max(6,int((w-bounds.Width-26)/2));
  caption(g,x,down,18,height,16,id==4&&!wcscmp(title,L"Pause")?L"\ue769":id==3&&scanner?L"\ue711":icons[id],ink,false,true,true);
@@ -1023,8 +1023,8 @@ static void showLibrary(int view,int column){
   RECT area;GetClientRect(owner,&area);bool dock=area.right>=850&&area.bottom>=550;
   library=CreateWindowW(wc.lpszClassName,L"VayFy  /  Offline library",(dock?WS_CHILD:WS_OVERLAPPEDWINDOW)|WS_CLIPCHILDREN,dock?0:CW_USEDEFAULT,dock?0:CW_USEDEFAULT,1050,min(790,GetSystemMetrics(SM_CYSCREEN)-85),dock?owner:GetAncestor(owner,GA_ROOT),NULL,application,NULL);
   DragAcceptFiles(library,TRUE);
-  libraryFont=CreateFontW(-15,0,0,0,500,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(false));
-  heading=CreateFontW(-24,0,0,0,700,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(false));
+  libraryFont=CreateFontW(-15,0,0,0,600,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(false));
+  heading=CreateFontW(-24,0,0,0,700,0,0,0,DEFAULT_CHARSET,0,0,5,0,textFace(true));
   auto control=[](const WCHAR* cls,const WCHAR* label,int id,int x,int y,int w,int h,DWORD style){
    HWND c=CreateWindowW(cls,label,WS_CHILD|WS_VISIBLE|style,x,y,w,h,library,(HMENU)(INT_PTR)id,application,NULL);
    if(!wcscmp(cls,L"BUTTON")||id==8){
