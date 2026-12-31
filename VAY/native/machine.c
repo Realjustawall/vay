@@ -53,6 +53,15 @@ static void input_number(int slot, const char *text) {
     error = "";
 }
 
+#ifdef VAY_EVENTS_V1
+extern unsigned vay_slots_v1(void);
+extern int vay_event_v1(double*,unsigned,unsigned,double);
+static void execute(const Row *row){
+ static const char *errors[]={"","Invalid storage.","Enter a valid number.","Enter two valid numbers.",
+ "Cannot divide by zero.","Number exceeds the supported range.","Invalid event."};
+ error=errors[vay_event_v1(values,vay_slots_v1(),(unsigned)(row-rows),0)];
+}
+#else
 static void execute(const Row *row) {
     double next = row->a;
     error = "";
@@ -78,6 +87,7 @@ static void execute(const Row *row) {
     values[row->slot] = next == 0 ? 0 : next;
 }
 
+#endif
 static void smoke(void) {
     for (size_t i = 0; i < COUNT; i++) {
         const Row *row = &rows[i];

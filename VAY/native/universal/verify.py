@@ -53,6 +53,26 @@ with tempfile.TemporaryDirectory() as tmp:
         srcfile=root/f'case{i}.vay'
         srcfile.write_text('@A.'+src)
         compare(srcfile)
+    import random
+    rng=random.Random(797)
+    for i in range(24):
+        srcfile=root/f'generated{i}.vay'
+        ops=['N{'+str(rng.randint(-100000,100000))+'}' for _ in range(6)]
+        ops+=['Tx{"Test – سلام"}','V{2}']
+        for _ in range(32):
+            out=rng.randrange(6)
+            if rng.randrange(3):
+                ops.append('C{%d,%d,%d,%d}'%(rng.randrange(6),rng.randrange(6),out,rng.randrange(4)))
+            else:
+                ops.append('B{%d,%d,%d}'%(out,rng.choice([0,-1,2147483647,-2000]),rng.randrange(2)))
+        srcfile.write_text('@A.'+''.join(ops),encoding='utf8')
+        compare(srcfile)
+    for i in range(64):
+        invalid=root/'invalid.vay'
+        invalid.write_text('@A.N{1}C{0,%d,0,0}'%rng.randint(1,65535))
+        dest=root/'invalid.exe'
+        assert call(candidate,'build-native',invalid,dest,'windows-x64').returncode==1 and not dest.exists()
+    results['invalid_register_rejections']=64
     for src,target in [('music','windows-x64'),('analytics','windows-x64'),('counter','unknown')]:
         dest=root/'reject.exe'
         p=call(candidate,'build-native',Path('examples')/(src+'.vay'),dest,target)

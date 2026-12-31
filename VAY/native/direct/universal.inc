@@ -44,20 +44,20 @@ static int in_range(double v){return v>=-9007199254740991.0&&v<=9007199254740991
  }
  return code+"default:return 6;}}\n";
 }
-static S nativeWindows(Compiler& c){
- S module=formModule(c);
- S host=c.reference();
- auto start=host.find("static void execute(const Row *row)");
- auto end=host.find("static void smoke(void)",start);
- require(start!=S::npos&&end!=S::npos,"Windows runtime ABI mismatch");
- host.replace(start,end-start,module+R"ABI(
-static void execute(const Row *row){
- static const char *errors[]={"","Invalid storage.","Enter a valid number.","Enter two valid numbers.",
- "Cannot divide by zero.","Number exceeds the supported range.","Invalid event."};
- error=errors[vay_event_v1(values,vay_slots_v1(),(unsigned)(row-rows),0)];
-}
-)ABI");
- return host;
+// Only the application data and straight-line event blocks vary per build.
+// The compiler embeds the ABI-matched Windows host at toolchain build time.
+static S nativeWindows(const Compiler& c){
+ S code=formModule(c);
+ code+=R"ROWS(
+typedef struct { int kind; const char *label; int slot,a,b,op; } Row;
+_Static_assert(sizeof(Row)==32 && __builtin_offsetof(Row,slot)==16,"x64 ABI");
+double values[]={
+)ROWS";
+ for(int v:c.initial)code+=to_string(v)+".0,";
+ code+="};\nconst Row rows[]={\n";
+ for(const auto& r:c.program)
+  code+="{"+to_string(int(r.kind))+","+escaped(r.label)+","+to_string(r.slot)+","+to_string(r.a)+","+to_string(r.b)+","+to_string(r.op)+"},\n";
+ return code+"};\nconst __SIZE_TYPE__ vay_count=sizeof(rows)/sizeof(*rows);\nvoid *controls[sizeof(rows)/sizeof(*rows)];\n";
 }
 // Linux CLI adapter for the verified, single-worker i32 sum operation.
 static S linuxReduction(const Compiler& c){
