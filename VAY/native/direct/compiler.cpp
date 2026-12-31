@@ -179,14 +179,16 @@ int wmain(int argc,wchar_t** argv){
    require(n&&n<MAX_PATH&&base&&dest.find(L'"')==wstring::npos,"Invalid path");
    *base=0;
    Temp source(temp),obj(temp),stage(full);
-   bool direct=!ref&&!c.visual&&!c.workers;
+   bool direct=sizeof(void*)==8&&!ref&&!c.visual&&!c.workers;
    auto code=c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
    source.write(code.data(),code.size());
    auto quote=[](wstring path){return L"\""+path+L"\"";};
    wstring in=quote(source.name),out=quote(stage.name);
    if(direct&&c.staticText())obj.write(textObject,sizeof textObject);
    else if(direct)obj.write(runtimeObject,sizeof runtimeObject);
-   auto status=c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0);
+   WCHAR location[MAX_PATH]={};GetModuleFileNameW(NULL,location,MAX_PATH);
+   wstring lib=wstring(location).substr(0,wstring(location).find_last_of(L"\\/")+1)+L"libwebpdecoder.a";
+   auto status=c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0);
    require(status==0,"GCC build failed");c.attach(argv[2],stage.name);inspect(stage.name);
    require(MoveFileW(stage.name,dest.c_str()),"Cannot publish executable");
   }

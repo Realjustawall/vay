@@ -11,7 +11,11 @@ typedef struct {
 } Row;
 #ifdef VAY_OBJECT
 #include <stddef.h>
+#ifdef _WIN64
 _Static_assert(sizeof(Row)==32 && offsetof(Row,label)==8 && offsetof(Row,slot)==16, "Unexpected x64 row layout");
+#else
+_Static_assert(sizeof(Row)==24 && offsetof(Row,label)==4 && offsetof(Row,slot)==8, "Unexpected x86 row layout");
+#endif
 extern double values[];
 extern const Row rows[];
 extern const size_t vay_count;
