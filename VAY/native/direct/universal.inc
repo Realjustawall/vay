@@ -50,7 +50,7 @@ static S formData(const Compiler& c,bool windows){
  S code=formModule(c);
  code+=R"ROWS(
 typedef struct { int kind; const char *label; int slot,a,b,op; } Row;
-_Static_assert(sizeof(Row)==32 && __builtin_offsetof(Row,slot)==16,"x64 ABI");
+_Static_assert(sizeof(Row)==(sizeof(void*)==8?32:24),"Form ABI");
 double values[]={
 )ROWS";
  for(int v:c.initial)code+=to_string(v)+".0,";
@@ -134,6 +134,15 @@ int main(int argc,char** argv){
 )VAY";
 }
 static void crossModule(const Compiler& c,const wstring& target,const wstring& dest){
+ if(target==L"android-jni-source"){
+  require(dest.size()>2&&dest.substr(dest.size()-2)==L".c","Expected JNI C source");
+  auto code=formData(c,true)+jniBridge;
+  WCHAR full[MAX_PATH]={},*base=nullptr;
+  DWORD len=GetFullPathNameW(dest.c_str(),MAX_PATH,full,&base);
+  require(len&&len<MAX_PATH&&base,"Invalid JNI output path");*base=0;
+  Temp stage(full);stage.write(code.data(),code.size());
+  require(MoveFileW(stage.name,dest.c_str()),"Cannot publish JNI source");return;
+ }
  const bool gtk=target==L"linux-gtk-x64";
  const bool android=target==L"android-arm64-abi-probe";
  const bool x86=target==L"linux-x86";

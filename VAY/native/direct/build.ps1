@@ -1,5 +1,6 @@
 $ErrorActionPreference='Stop'
 $gcc=(Get-Command gcc.exe).Source.Replace('\','/')
+$jni=Get-Content -Raw -Encoding utf8 "$PSScriptRoot/../universal/android/bridge.c"
 $gtk=Get-Content -Raw -Encoding utf8 "$PSScriptRoot/../universal/gtk.c"
 $scene=Get-Content -Raw -Encoding utf8 "$PSScriptRoot/scene.c"
 $scene=$scene.Replace('/*effects*/',(Get-Content -Raw -Encoding utf8 "$PSScriptRoot/effects.inc"))
@@ -31,6 +32,6 @@ gcc -std=c11 -Os -DVAY_EVENTS_V1 -c "$dir/runtime.c" -o "$dir/events.o"
 if($LASTEXITCODE){throw 'Event runtime failed'}
 $object=[IO.File]::ReadAllBytes("$dir/events.o")
 [IO.File]::AppendAllText("$dir/runtime.h", 'static const unsigned char eventObject[]={'+($object -join ',')+'};')
-@("#define GCC_PATH L`"$gcc`"", 'static const char gtkHost[]=R"VAY('+$gtk+')VAY";','static const char reduceCode[]=R"VAY('+$reduce+')VAY";','static const char surfaceRuntime[]=R"VAY('+$surface+')VAY";','static const char analyticsRuntime[]=R"VAY('+$analytics+')VAY";','static const char scene[]=R"VAY('+$scene+')VAY";','static const char widgetCode[]=R"VAY('+$widgets+')VAY";','static const char artRuntime[]=R"VAY('+$art+')VAY";','static const char machine[]=R"VAY('+$machine+')VAY";','static const char ui[]=R"VAY('+$ui+')VAY";') -join "`n" | Set-Content "$dir/templates.h" -Encoding utf8
+@("#define GCC_PATH L`"$gcc`"", 'static const char jniBridge[]=R"VAY('+$jni+')VAY";','static const char gtkHost[]=R"VAY('+$gtk+')VAY";','static const char reduceCode[]=R"VAY('+$reduce+')VAY";','static const char surfaceRuntime[]=R"VAY('+$surface+')VAY";','static const char analyticsRuntime[]=R"VAY('+$analytics+')VAY";','static const char scene[]=R"VAY('+$scene+')VAY";','static const char widgetCode[]=R"VAY('+$widgets+')VAY";','static const char artRuntime[]=R"VAY('+$art+')VAY";','static const char machine[]=R"VAY('+$machine+')VAY";','static const char ui[]=R"VAY('+$ui+')VAY";') -join "`n" | Set-Content "$dir/templates.h" -Encoding utf8
 g++ -I $dir -std=c++17 -Os -s -static -municode "$PSScriptRoot/compiler.cpp" -o "$env:TEMP/vay.exe"
 if($LASTEXITCODE){throw 'Compilation failed'}
