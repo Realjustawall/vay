@@ -1,0 +1,170 @@
+{
+  "windows": {
+    "frontend": 30,
+    "baseline_rejections": 14,
+    "traces": 32,
+    "invalid_registers": 64,
+    "frames": {
+      "compact": {
+        "size": [
+          1438,
+          892
+        ],
+        "baseline": "da618ed5b4f7ab14abe6ed8cdcc19b5c771998813631982950e7c4f54a3618f0",
+        "bounds": null
+      },
+      "home": {
+        "size": [
+          1438,
+          892
+        ],
+        "baseline": "9f5726c75b3e0c62083aac4349f98af421f3c90365944deb992dd73b53e27f5b",
+        "bounds": null
+      },
+      "library": {
+        "size": [
+          1438,
+          892
+        ],
+        "baseline": "914cb8546ea173c71ec5685a2858e848ade526b95950d619b6f7fd2fc77d0ed0",
+        "bounds": null
+      },
+      "liked": {
+        "size": [
+          1438,
+          892
+        ],
+        "baseline": "fd600c23759fa28792bedf0cc96019c61905c8b58d25db8d6160691b36b4a598",
+        "bounds": null
+      },
+      "recent": {
+        "size": [
+          1438,
+          892
+        ],
+        "baseline": "4bf84c617207db2fb007d11d886a1f98c72c4842835ea6a156235e949fe17194",
+        "bounds": null
+      },
+      "resized": {
+        "size": [
+          972,
+          653
+        ],
+        "baseline": "030b40c71a01c2f1701f04d530565ee06583be7ae31bfd547bc2294a25658bd9",
+        "bounds": null
+      },
+      "search": {
+        "size": [
+          1438,
+          892
+        ],
+        "baseline": "5bfdb73d18157cee123af4ed22722a801c9c4242699f0b188172d018916189b4",
+        "bounds": null
+      }
+    },
+    "calculator_ms_first_then_warm": {
+      "stable": [
+        231.63,
+        207.54,
+        222.67,
+        227.96,
+        235.9,
+        216.68
+      ],
+      "phase1": [
+        1126.15,
+        1195.41,
+        1181.42,
+        1175.74,
+        1287.53,
+        1147.76
+      ],
+      "phase2": [
+        252.09,
+        254.57,
+        293.83,
+        250.21,
+        320.13,
+        288.0
+      ]
+    },
+    "fixture_memory_bytes": {
+      "idle": {
+        "privateWS": 6926336,
+        "sharedWS": 15462400,
+        "total": 22528000,
+        "commit": 10186752,
+        "peak": 27668480,
+        "children": 0,
+        "cpu": 0.0
+      },
+      "search": {
+        "privateWS": 6934528,
+        "sharedWS": 15745024,
+        "total": 22712320,
+        "commit": 10235904,
+        "peak": 27668480,
+        "children": 0,
+        "cpu": 0.0
+      },
+      "playback": {
+        "privateWS": 9154560,
+        "sharedWS": 24395776,
+        "total": 33583104,
+        "commit": 44883968,
+        "peak": 34398208,
+        "children": 0,
+        "cpu": 0.0
+      }
+    }
+  },
+  "linux": {
+    "elf": "x64 ABI arithmetic, 7 single-worker file sizes and 2 errors",
+    "parallel": "8 sums and 3 errors per arch, x64 WSL2 and arm64/x86 QEMU",
+    "http": "x64 loopback split, redirect, size and scheme tests",
+    "gtk": "Xvfb GTK3 counter and hello smoke, calculator clipboard and 15,3 -> 18,12,45,5. Extracted Debian package repeated calculator trace. No GPU."
+  },
+  "android": {
+    "debug": "APK signed, 4 ABI libraries generated, Java JNI host probe passed. No physical device.",
+    "emulator": "AOSP API 26 x86 booted with WHPX in 40.465 s. adb devices empty, no app installation or execution verified."
+  },
+  "studio": "Local Studio 5f582977a670367f64121fab53293c25e8958281 WM_COMMAND worker outputs checked for windows-x64, linux-gtk-x64, android-jni-source, android-arm64-abi-probe. VAY Perfect tests for Android, GTK and Surface passed under core lock at 07c0f77.",
+  "files": {
+    "VayFy.exe": {
+      "bytes": 845824,
+      "sha256": "4b903d24b178bc124c4b25b3ac0e5442910bfac9e66a25d9a2b5c88d53fd6c94"
+    },
+    "covers.webp": {
+      "bytes": 1953396,
+      "sha256": "04fce618a60b000dea7986195aa717fe969f6e80d293e0a0a4ed0bd1d667e394"
+    },
+    "final/calculator.elf": {
+      "bytes": 10864,
+      "sha256": "8d3e0b3b995a3f9202367765388556e379e8fc3d73ea7f9301422cc487d5fc29"
+    },
+    "final/calc.deb": {
+      "bytes": 4838,
+      "sha256": "b8ddf650f080540029cda436202efb716b01e4cc028179c8b1366990823fa3f9"
+    },
+    "apk3/form-debug.apk": {
+      "bytes": 21108,
+      "sha256": "2ffeec097cb773b9294074c8276127b6f89a6d80fc769a0fc4dfe9059291f7fb"
+    },
+    "http.elf": {
+      "bytes": 6992,
+      "sha256": "313d4dd1fce1bb8fdd477147032f44512ced9adbfc731c1b689b76d723d81a46"
+    },
+    "sum-x64.elf": {
+      "bytes": 30536,
+      "sha256": "3f216482d37525121722841840d97a1e339c212ac99bb39b7a3e1942a505146a"
+    },
+    "sum-arm64.elf": {
+      "bytes": 38352,
+      "sha256": "fe5713b8bacaf95efe1e3396886b4e328a9ff7c63d4ccb713c7b90a26fb0b22f"
+    },
+    "sum-x86.elf": {
+      "bytes": 29728,
+      "sha256": "7815fbf4906cd6683d709a79ced1052936041415fcf9eceec2de5b7f34b41913"
+    }
+  }
+}

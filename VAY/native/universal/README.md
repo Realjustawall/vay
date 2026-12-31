@@ -17,7 +17,31 @@ python native/universal/verify.py $preservedCompiler $cc
 wsl.exe -- python3 native/universal/verify_linux.py .
 ~~~
 
-## Scope
+## Phase 2 checkpoint
+
+This supersedes the Phase 1 scope below. Stable build stays the default. The compiler still uses C lowering and external native toolchains. Surface and VayFy use the compatibility path. The form host now links a prebuilt event object. No backend promotion.
+
+### Windows
+
+Run verify.py with the preserved and new compiler as above. It compares 30 diagnostic statuses (14 pre-existing failures), eight fixed traces and 24 seeded programs and rejects 64 bad register references. See phase2.json for the measured subsets. The first calculator builds were 231.63, 1126.15 and 252.09 ms for stable, phase 1 and phase 2. Five interleaved warm runs each had medians 222.67, 1181.42 and 288 ms. These are process timings without OS cache flushing. Next profile subprocess startup and linking. Compiler speed parity remains open.
+
+VayFy comparisons used visual.py with preserved and candidate directories and a fresh output folder. The reference PNGs remain local. Seven matching frames cannot certify all controls, DPI or animation. A separate 300-file clean scan, search, likes, navigation and shuffle test passed after a prior title check missed its 300 ms deadline. Reusing a populated history changes the expected count. Memory samples are from the compatibility path with a fixture library. CPU samples are brief. GPU memory and full installed dependency accounting are unmeasured.
+
+### Linux
+
+- Build native/universal/parallel.vay with linux-x64, linux-arm64 and linux-x86 into sum-ARCH.elf. File reductions use static musl, pread, bounded worker buffers and 1–16 workers. Run parallel.py under Linux with the output directory and directory containing qemu-i386 and qemu-aarch64.
+- For native/universal/http.vay set VAY_CURL_ROOT to a trusted directory with libcurl.so and usr/include/x86_64-linux-gnu/curl headers. Build linux-x64 and run verify_http.py with the resulting ELF. This streaming reduction uses libcurl multi. General async APIs and TLS validation remain open.
+- For forms set VAY_GTK_LIB to a trusted linker directory with libgtk-3.so, libglib-2.0.so and libgobject-2.0.so. Use build-native examples/calculator.vay calculator.elf linux-gtk-x64. Run under an isolated display with xvfb-run -a ./calculator.elf --ui-test. The test replaces clipboard contents. Check 18, 12, 45, 5 and exit code zero. Use python3 native/universal/package_gtk.py calculator.elf vay-calculator 0.1 calc.deb for a local unsigned package. Only extraction and execution tested. Wayland, accelerated rendering, native audio and general Surface support remain open.
+
+### Android and Studio
+
+Run native/universal/android/build.ps1 -Compiler $cc -Source examples/calculator.vay -Out $freshOutput with ANDROID_HOME, JAVA_HOME and VAY_ZIG configured. Pass -Ndk for an Android NDK toolchain. Only the Zig route was built here. Keep signing material out of version control. This APK uses Android widgets and JNI. GPU surfaces, media services, AAB and physical hardware remain open.
+
+Studio migration/universal-01 commit 5f58297 in the separate Studio repository supports Shift+Build or Ctrl+Shift+B. Place the trusted experimental executable as vay-experimental.exe alongside the pinned stable compiler. Regular builds use the stable compiler. Worker tests checked four output types. Android JNI source and the ARM64 probe do not install an APK. Studio deployment and native debugging are pending. Commit 07c0f77 adds VAY Perfect search entries and skill guidance.
+
+Next Android task: restore the host ADB transport on an isolated emulator. Emulator 36.5.11 with API 26 x86 booted under WHPX but failed to expose the selected port pair. No physical device was attached. Once visible, install form-debug.apk, start dev.vay.form/.Form and exercise 15 and 3, invalid input, rotation and process restart. An emulator boot alone is not an application test.
+
+## Phase 1 scope (historical)
 
 The existing parser and RowIR remain authoritative. The strict build-native command rejects unknown targets and unsupported families. The new lowering emits straight-line per-event C blocks from checked slots, arithmetic operation IDs and numeric immediates. GCC supplies Windows machine code and linking. The unchanged Windows renderer hosts the generated event logic. Zig cc supplies cross compilation through LLVM and the native linker. This is an AOT backend using C as an intermediate representation. No new CPU instruction selector or complete typed SSA compiler is claimed.
 
