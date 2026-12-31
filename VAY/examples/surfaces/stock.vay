@@ -1,0 +1,59 @@
+@A.Cn{}
+Ui{"surface","app","Supply","base"}
+Ui{"theme","base","-","paper=#EAF0FA;panel=#FFFFFF;ink=#15243E;muted=#526584;accent=#234ED2;soft=#D6E4FF;on=#FFFFFF"}
+Ui{"theme","contrast","base","paper=#141820;panel=#242b36;ink=#ffffff;muted=#c1cad8;soft=#373f50;accent=#adf5d5;on=#131823"}
+Ui{"style","base","paper","ink;16;0;24;19"}
+Ui{"style","panel","panel","ink;16;6;13;8"}
+Ui{"style","feature","soft","ink;16;6;13;8"}
+Ui{"style","line","-","ink;14;0;0;12"}
+Ui{"style","title","-","ink;26;0;0;0"}
+Ui{"style","big","-","ink;20;0;0;0"}
+Ui{"style","body","-","muted;15;0;0;0"}
+Ui{"style","tag","-","accent;14;0;0;0"}
+Ui{"style","primary","accent","on;14;5;7;0"}
+Ui{"style","quiet","panel","ink;14;5;7;0"}
+Ui{"style","bar","paper","accent;9;5;0;0"}
+Ui{"define","counter","0","panel"}
+Ui{"label","name","{prop}","big"}
+Ui{"label","count","In stock   /   {state}","body"}
+Ui{"meter","progress","8","bar"}
+Ui{"grid","keys","82","line"}
+Ui{"button","less","Undo;dec","quiet"}
+Ui{"button","more","Add;inc","primary"}
+Ge{}
+Ge{}
+Ui{"define","task","0","panel"}
+Ui{"label","title","{prop}","big"}
+Ui{"button","flip","Toggle status;toggle","primary"}
+Ui{"show","status","","line"}
+Ui{"label","done","Complete","body"}
+Ge{}
+Ge{}
+Ui{"grid","layout","460","line"}
+Ui{"stack","left","","line"}
+Ui{"stack","intro","","feature"}
+Ui{"label","eyebrow","{data:period|STOCKTAKE   /   BAY 4}","body"}
+Ui{"label","heading","Inventory count","title"}
+Ui{"label","description","{data:note|Use Add and Undo to record items on the shelf.}","body"}
+Ge{}
+Ui{"grid","nav","210","line"}
+Ui{"label","brand","Supply","big"}
+Ui{"button","theme","Change theme;theme","quiet"}
+Ui{"button","info","About;open:help","quiet"}
+Ge{}
+Ui{"label","hint","{data:footer|Each bar represents a pack of eight.}","body"}
+Ge{}
+Ui{"grid","collection","215","line"}
+Ui{"use","card0","Keyboards","counter;-"}
+Ui{"use","card1","Monitors","counter;feature"}
+Ui{"use","card2","Adapters","counter;-"}
+Ui{"use","card3","Cables","counter;-"}
+Ui{"use","card4","Headsets","counter;-"}
+Ui{"use","card5","Docks","counter;-"}
+Ge{}
+Ge{}
+Ui{"overlay","help","","panel"}
+Ui{"label","name","Supply","big"}
+Ui{"label","description","{data:footer|Each bar represents a pack of eight.}","body"}
+Ui{"button","ok","Close;close","primary"}
+Ge{}

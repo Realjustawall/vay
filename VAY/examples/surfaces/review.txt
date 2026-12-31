@@ -1,0 +1,3 @@
+period=PREPRESS   /   A
+note=Check each item before sending the proof.
+footer=Keep a record of each review round.

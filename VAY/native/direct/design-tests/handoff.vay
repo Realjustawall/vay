@@ -1,0 +1,24 @@
+@A.Cn{}
+Ui{"surface","app","Shift handoff","auto"}
+Ui{"field","incoming","text",""}
+Ui{"field","reminderVisible","bool","false"}
+Ui{"event","toggleReminder","flip:reminderVisible","-"}
+Ui{"define","duty","0","auto"}
+Ui{"label","dutyName","{prop}","heading"}
+Ui{"label","count","Completed: {state}","body"}
+Ui{"row","actions","2,1","auto"}
+Ui{"button","complete","Add one;inc","primary"}
+Ui{"button","undo","Undo one;dec","secondary"}
+Ge{}
+Ge{}
+Ui{"label","title","Shift handoff","title"}
+Ui{"label","incomingLabel","Incoming team member","heading"}
+Ui{"edit","incomingName","incoming;Enter a name","auto"}
+Ui{"grid","duties","280","auto"}
+Ui{"use","checks","Equipment checks","duty;-"}
+Ui{"use","refills","Supply refills","duty;-"}
+Ge{}
+Ui{"button","reminderToggle","Show or hide reminder;emit:toggleReminder","quiet"}
+Ui{"when","reminder","reminderVisible","auto"}
+Ui{"label","reminderText","Review unfinished duties and report any equipment issues before leaving.","body"}
+Ge{}

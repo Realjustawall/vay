@@ -1,0 +1,52 @@
+@A.
+Cn{}
+Bx{"main","canvas"}
+ Bx{"header","nav"}
+  El{"strong","logo","◈   Meridian"}
+  El{"span","muted","STUDIO   /   07"}
+ Ge{}
+ Bx{"section","cover"}
+  El{"span","orb",""}
+  El{"span","fold",""}
+  El{"span","eyebrow","FIELD NOTES      /      07"}
+  El{"h1","headline","Northern lights"}
+  El{"p","sub","A week at the Tromsø observatory"}
+ Ge{}
+ Bx{"section","charts"}
+  Ui{"bars","readings","Solar activity","19,32,57,40,73,94,58"}
+  Bx{"article","details"}
+   Ui{"progress","coverage","Sky coverage","72"}
+   Ui{"progress","charge","Battery","86"}
+  Ge{}
+ Ge{}
+ Bx{"div","options"}
+  El{"strong","name","Warm palette"}
+  Fd{"checkbox","warm","Warm palette","false"}
+ Ge{}
+Ge{}
+Cs{"@","background:#0e1119;color:#f2f6ff;accent-color:#80e8d0;padding:clamp(16px,4vw,48px);place-items:center"}
+Cs{"canvas","width:min(1040px,100%);gap:16px"}
+Cs{"nav,options","display:flex;gap:8px"}
+Cs{"logo","font-size:22px"}
+Cs{"muted,eyebrow","font-size:13px;color:#a8b7d1"}
+Cs{"cover","background:linear-gradient(90deg,#182033,#2a4765 58%,#50ae9c);height:212px;padding:32px;border-radius:22px;gap:4px"}
+Cs{"orb","position:absolute;top:12%;right:9%;width:154px;aspect-ratio:1;border-radius:50%;background:linear-gradient(180deg,#d9fff1,#51bcb7);box-shadow:0 0 48px #59ffec"}
+Cs{"fold","position:absolute;inset:0;clip-path:polygon(44% 100%,76% 61%,83% 78%,100% 39%,100% 100%);background:linear-gradient(90deg,#193554,#21586b)"}
+Cs{"headline","font-size:clamp(29px,5vw,58px);font-family:Georgia"}
+Cs{"sub","font-size:16px;color:#c6dded"}
+Cs{"charts","grid-template-columns:repeat(2,1fr);gap:16px"}
+Cs{"details","gap:16px"}
+Cs{"coverage,charge,readings,options","background:#1a202e;border-radius:17px"}
+Cs{"coverage,charge","height:112px"}
+Cs{"charge","accent-color:#b6afff"}
+Cs{"options","padding:14px"}
+Cs{"@","when=warm:checked","background:#171015;accent-color:#ffbb87"}
+Cs{"cover","when=warm:checked","background:linear-gradient(90deg,#392139,#c26868)"}
+Cs{"orb","when=warm:checked","background:#ffe6aa;box-shadow:0 0 60px #ffaf75"}
+Cs{"fold","when=warm:checked","background:#63374f"}
+Cs{"coverage,charge,readings,options","when=warm:checked","background:#2c202a"}
+Cs{"charts","<=740","grid-template-columns:1fr"}
+Cs{"orb,fold","<=740","opacity:0"}
+Cs{"cover","<=740","padding:18px;height:155px"}
+Cs{"readings","<=740","height:172px"}
+Cs{"coverage,charge","<=740","height:90px"}

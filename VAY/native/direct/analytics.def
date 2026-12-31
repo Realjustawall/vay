@@ -1,0 +1,6 @@
+VIEW(dashboard)
+VIEW(kpi)
+VIEW(trend)
+VIEW(donut)
+VIEW(ledger)
+VIEW(sample)

@@ -1,6 +1,7 @@
+import {examplesByTarget} from '../tools/example-targets.mjs';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
-import {mkdtemp, readdir, rm} from 'node:fs/promises';
+import {mkdtemp, rm} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -17,7 +18,7 @@ test('compiled applications render and preserve browser data across restarts', {
   t.after(() => rm(profile, {recursive: true, force: true}));
 
   const pages = new Map();
-  for (const name of (await readdir(examples)).filter(name => name.endsWith('.vay')).sort()) {
+  for (const name of (await examplesByTarget(examples)).web) {
     const ir = await loadProgram(fileURLToPath(new URL(name, examples)));
     pages.set('/' + name.replace(/\.vay$/, '.html'), await web(ir, {sourceDirectory: fileURLToPath(examples)}));
   }

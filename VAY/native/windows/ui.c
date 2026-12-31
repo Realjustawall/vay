@@ -41,20 +41,26 @@ static void layout(HWND window) {
     for (int i = 0; i < COUNT; i++, y += 38) {
         const Row *row = &rows[i];
         HWND child;
+#ifndef VAY_STATIC_TEXT
         if (row->kind == VAY_INPUT) {
             set_text(widget(window,L"STATIC",SS_NOPREFIX,0,16,y,140,font),row->label);
             child = widget(window,L"EDIT",WS_TABSTOP | WS_BORDER | ES_AUTOHSCROLL,i+1,158,y,220,font);
         } else if (row->kind >= VAY_ADD) {
             child = widget(window,L"BUTTON",WS_TABSTOP,i+1,16,y,362,font);
-        } else {
+        } else
+#endif
+        {
             child = widget(window,L"STATIC",SS_NOPREFIX,i+1,16,y,362,row->kind == VAY_TITLE ? heading : font);
         }
+#ifndef VAY_STATIC_TEXT
         controls[i] = child;
         if (row->kind == VAY_OUTPUT || row->kind == VAY_INPUT) {
             char text[64];
             format_number(text,values[row->slot]);
             set_text(child,text);
-        } else set_text(child,row->label);
+        } else
+#endif
+        set_text(child,row->label);
         if (!i && row->kind == VAY_TITLE) set_text(window,row->label);
     }
     status = widget(window,L"STATIC",SS_NOPREFIX,0,16,y,362,font);
@@ -87,6 +93,7 @@ static LRESULT CALLBACK handle(HWND window, UINT msg, WPARAM w, LPARAM l) {
             scroll = next;
             return 0;
         }
+#ifndef VAY_STATIC_TEXT
         case WM_COMMAND: {
             int i = LOWORD(w)-1;
             if (updating || i < 0 || i >= COUNT) break;
@@ -100,13 +107,19 @@ static LRESULT CALLBACK handle(HWND window, UINT msg, WPARAM w, LPARAM l) {
             refresh(row->slot,(HWND)l);
             return 0;
         }
+#endif
         case WM_DESTROY: DeleteObject(heading); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(window,msg,w,l);
 }
 
 int main(int argc, char **argv) {
-    if (argc == 2 && !strcmp(argv[1],"--smoke")) { smoke(); return 0; }
+    if (argc == 2 && !strcmp(argv[1],"--smoke")) {
+#ifndef VAY_STATIC_TEXT
+        smoke();
+#endif
+        return 0;
+    }
     SetProcessDPIAware();
     WNDCLASSW cls = {0};
     cls.lpfnWndProc = handle;

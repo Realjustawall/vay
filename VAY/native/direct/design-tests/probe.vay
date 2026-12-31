@@ -1,0 +1,27 @@
+@A.Cn{}
+Ui{"surface","app","Review","auto"}
+Ui{"label","title","Review queue","title"}
+Ui{"label","intro","Assign work and track progress for this week.","body"}
+Ui{"define","unit","3","card"}
+Ui{"label","name","{prop}","heading"}
+Ui{"label","detail","{state} of 8 items reviewed","muted"}
+Ui{"meter","amount","8","auto"}
+Ui{"row","controls","1,1","auto"}
+Ui{"button","back","Undo;dec","secondary"}
+Ui{"button","inc","Review;inc","auto"}
+Ge{}
+Ge{}
+Ui{"grid","cards","295","auto"}
+Ui{"use","first","Documentation","unit;-"}
+Ui{"use","second","Localization","unit;-"}
+Ui{"use","third","Accessibility","unit;-"}
+Ge{}
+Ui{"row","tools","1,1","auto"}
+Ui{"button","mode","Switch theme;theme","quiet"}
+Ui{"button","help","Review guidance;open:helpBox","secondary"}
+Ge{}
+Ui{"overlay","helpBox","","auto"}
+Ui{"label","guide","Check the source before marking an item as reviewed.","body"}
+Ui{"button","done","Close;close","auto"}
+Ge{}
+

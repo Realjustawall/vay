@@ -1,0 +1,61 @@
+@A.Cn{}
+Ui{"surface","app","Tempo","base"}
+Ui{"theme","base","-","paper=#14181D;panel=#242931;ink=#F9F9F5;muted=#B6C2C7;accent=#AEF177;soft=#303B35;on=#122B1D"}
+Ui{"theme","contrast","base","paper=#fbfcf4;panel=#ffffff;ink=#253326;muted=#465349;soft=#ebf6d7;accent=#3f651b;on=#ffffff"}
+Ui{"style","base","paper","ink;16;0;24;19"}
+Ui{"style","panel","panel","ink;16;24;25;16"}
+Ui{"style","feature","soft","ink;16;24;25;16"}
+Ui{"style","line","-","ink;14;0;0;12"}
+Ui{"style","title","-","ink;38;0;0;0"}
+Ui{"style","big","-","ink;26;0;0;0"}
+Ui{"style","body","-","muted;15;0;0;0"}
+Ui{"style","tag","-","accent;14;0;0;0"}
+Ui{"style","primary","accent","on;15;11;11;0"}
+Ui{"style","quiet","panel","ink;15;11;11;0"}
+Ui{"style","bar","paper","accent;9;5;0;0"}
+Ui{"define","counter","0","panel"}
+Ui{"label","name","{prop}","big"}
+Ui{"label","count","Completed   /   {state}","body"}
+Ui{"meter","progress","8","bar"}
+Ui{"grid","keys","82","line"}
+Ui{"button","less","Undo;dec","quiet"}
+Ui{"button","more","Add;inc","primary"}
+Ge{}
+Ge{}
+Ui{"define","task","0","panel"}
+Ui{"label","title","{prop}","big"}
+Ui{"button","flip","Toggle status;toggle","primary"}
+Ui{"show","status","","line"}
+Ui{"label","done","Complete","body"}
+Ge{}
+Ge{}
+Ui{"grid","nav","210","line"}
+Ui{"label","brand","Tempo","big"}
+Ui{"button","theme","Change theme;theme","quiet"}
+Ui{"button","info","About;open:help","quiet"}
+Ge{}
+Ui{"grid","wrap","450","line"}
+Ui{"stack","intro","","feature"}
+Ui{"label","eyebrow","{data:period|SESSION   /   01}","body"}
+Ui{"label","heading","Daily practice","title"}
+Ui{"label","description","{data:note|Track eight repetitions in each exercise.}","body"}
+Ge{}
+Ui{"use","warmup","Warm up","counter;-"}
+Ge{}
+Ui{"grid","collection","300","line"}
+Ui{"use","card0","Scales","counter;-"}
+Ui{"use","card1","Ear training","counter;feature"}
+Ui{"use","card2","Repertoire","counter;-"}
+Ge{}
+Ui{"button","finish","Finish session;open:summary","primary"}
+Ui{"overlay","summary","","panel"}
+Ui{"label","summaryTitle","Session review","big"}
+Ui{"label","summaryText","Your counts stay until you exit.","body"}
+Ui{"button","resume","Keep practicing;close","primary"}
+Ge{}
+Ui{"label","hint","{data:footer|Reset by reopening the session.}","body"}
+Ui{"overlay","help","","panel"}
+Ui{"label","name","Tempo","big"}
+Ui{"label","description","{data:footer|Reset by reopening the session.}","body"}
+Ui{"button","ok","Close;close","primary"}
+Ge{}

@@ -1,0 +1,3 @@
+period=STOCKTAKE   /   BAY 4
+note=Use Add and Undo to record items on the shelf.
+footer=Each bar represents a pack of eight.

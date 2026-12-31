@@ -1,0 +1,3 @@
+period=SESSION   /   01
+note=Track eight repetitions in each exercise.
+footer=Reset by reopening the session.

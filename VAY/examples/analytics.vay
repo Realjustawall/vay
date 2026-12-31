@@ -1,0 +1,79 @@
+@A.Cn{}
+Ui{"dashboard","workspace","Northstar","#6655E8"}
+Ui{"kpi","income","Total revenue","sum"}
+Ui{"kpi","orders","Transactions","count"}
+Ui{"kpi","ticket","Average order","average"}
+Ui{"kpi","best","Largest order","max"}
+Ui{"trend","series","Revenue overview","sum"}
+Ui{"donut","mix","Sales channels","sum"}
+Ui{"ledger","sales","Transactions","sum"}
+Ui{"sample","NS-1480","Forma Studio","0|Online|627"}
+Ui{"sample","NS-1479","Atlas Works","0|Online|577"}
+Ui{"sample","NS-1478","Cobalt Labs","0|Online|1553"}
+Ui{"sample","NS-1477","Studio Linear","0|Online|1625"}
+Ui{"sample","NS-1476","Orbit Supply","1|Retail|1663"}
+Ui{"sample","NS-1475","Cedar Design","1|Online|1083"}
+Ui{"sample","NS-1472","Forma Studio","2|Online|237"}
+Ui{"sample","NS-1471","Atlas Works","2|Online|1186"}
+Ui{"sample","NS-1470","Cobalt Labs","2|Partners|1576"}
+Ui{"sample","NS-1469","Studio Linear","2|Retail|1203"}
+Ui{"sample","NS-1468","Orbit Supply","3|Retail|1432"}
+Ui{"sample","NS-1464","Forma Studio","4|Retail|805"}
+Ui{"sample","NS-1463","Atlas Works","4|Online|1290"}
+Ui{"sample","NS-1460","Orbit Supply","5|Online|617"}
+Ui{"sample","NS-1459","Cedar Design","5|Retail|874"}
+Ui{"sample","NS-1458","Paper & Ink","5|Online|816"}
+Ui{"sample","NS-1456","Forma Studio","6|Online|1542"}
+Ui{"sample","NS-1452","Orbit Supply","7|Partners|761"}
+Ui{"sample","NS-1451","Cedar Design","7|Retail|1331"}
+Ui{"sample","NS-1448","Forma Studio","8|Online|371"}
+Ui{"sample","NS-1447","Atlas Works","8|Partners|1787"}
+Ui{"sample","NS-1446","Cobalt Labs","8|Online|1516"}
+Ui{"sample","NS-1444","Orbit Supply","9|Retail|1162"}
+Ui{"sample","NS-1443","Cedar Design","9|Online|1552"}
+Ui{"sample","NS-1440","Forma Studio","10|Partners|1215"}
+Ui{"sample","NS-1439","Atlas Works","10|Retail|1222"}
+Ui{"sample","NS-1436","Orbit Supply","11|Online|353"}
+Ui{"sample","NS-1435","Cedar Design","11|Online|714"}
+Ui{"sample","NS-1432","Forma Studio","12|Online|981"}
+Ui{"sample","NS-1431","Atlas Works","12|Online|806"}
+Ui{"sample","NS-1430","Cobalt Labs","12|Partners|316"}
+Ui{"sample","NS-1428","Orbit Supply","13|Retail|847"}
+Ui{"sample","NS-1427","Cedar Design","13|Retail|1766"}
+Ui{"sample","NS-1426","Paper & Ink","13|Online|1701"}
+Ui{"sample","NS-1425","Fieldwork","13|Partners|879"}
+Ui{"sample","NS-1424","Forma Studio","14|Retail|249"}
+Ui{"sample","NS-1423","Atlas Works","14|Online|1103"}
+Ui{"sample","NS-1420","Orbit Supply","15|Partners|1098"}
+Ui{"sample","NS-1419","Cedar Design","15|Online|256"}
+Ui{"sample","NS-1418","Paper & Ink","15|Online|851"}
+Ui{"sample","NS-1416","Forma Studio","16|Partners|1283"}
+Ui{"sample","NS-1415","Atlas Works","16|Partners|1360"}
+Ui{"sample","NS-1414","Cobalt Labs","16|Partners|991"}
+Ui{"sample","NS-1413","Studio Linear","16|Online|756"}
+Ui{"sample","NS-1412","Orbit Supply","17|Retail|781"}
+Ui{"sample","NS-1411","Cedar Design","17|Online|868"}
+Ui{"sample","NS-1410","Paper & Ink","17|Online|1365"}
+Ui{"sample","NS-1408","Forma Studio","18|Retail|1292"}
+Ui{"sample","NS-1404","Orbit Supply","19|Partners|999"}
+Ui{"sample","NS-1400","Forma Studio","20|Retail|727"}
+Ui{"sample","NS-1399","Atlas Works","20|Partners|962"}
+Ui{"sample","NS-1398","Cobalt Labs","20|Retail|832"}
+Ui{"sample","NS-1397","Studio Linear","20|Online|993"}
+Ui{"sample","NS-1396","Orbit Supply","21|Partners|1127"}
+Ui{"sample","NS-1392","Forma Studio","22|Online|1787"}
+Ui{"sample","NS-1388","Orbit Supply","23|Online|1264"}
+Ui{"sample","NS-1387","Cedar Design","23|Online|1092"}
+Ui{"sample","NS-1384","Forma Studio","24|Online|279"}
+Ui{"sample","NS-1383","Atlas Works","24|Online|348"}
+Ui{"sample","NS-1380","Orbit Supply","25|Online|228"}
+Ui{"sample","NS-1376","Forma Studio","26|Online|555"}
+Ui{"sample","NS-1375","Atlas Works","26|Retail|812"}
+Ui{"sample","NS-1374","Cobalt Labs","26|Online|554"}
+Ui{"sample","NS-1373","Studio Linear","26|Online|468"}
+Ui{"sample","NS-1372","Orbit Supply","27|Partners|1248"}
+Ui{"sample","NS-1368","Forma Studio","28|Retail|1584"}
+Ui{"sample","NS-1367","Atlas Works","28|Partners|1123"}
+Ui{"sample","NS-1366","Cobalt Labs","28|Partners|1021"}
+Ui{"sample","NS-1364","Orbit Supply","29|Retail|345"}
+Ui{"sample","NS-1363","Cedar Design","29|Online|1267"}

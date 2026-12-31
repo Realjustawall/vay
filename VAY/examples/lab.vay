@@ -1,0 +1,46 @@
+@A.
+Cn{}
+Bx{"main","lab"}
+ Bx{"header","top"}
+  El{"strong","brand","Studio   /   Instruments"}
+  El{"span","state","DESIGN LAB"}
+ Ge{}
+ Bx{"div","grid"}
+  Ui{"metric","score","Weekly sessions","18,492"}
+  Ui{"stats","change","Growth","+27.4%"}
+  Ui{"switch","mode","Night shift","Dim the lights"}
+  Ui{"profile","owner","Elena Valdez","Creative director"}
+  Ui{"counter","seats","Guests","4"}
+  Ui{"slider","mix","Intensity","65"}
+  Ui{"swatch","tone","Palette","#77d8cb"}
+  Ui{"steps","flow","Release","Plan|Test|Ship"}
+  Ui{"checklist","list","Review changes","Confirm the release"}
+  Ui{"notes","note","Project name","Atlas"}
+  Ui{"date","launch","Launch date","2027-04-08"}
+  Ui{"search","find","Search",""}
+  Ui{"price","plan","Pro plan","$24"}
+  Ui{"badge","availability","Availability","Online"}
+  Ui{"event","event","Creative review","Thursday 14:30"}
+  Ui{"initials","team","Contributors","Sam|Ari|Jay"}
+  Ui{"email","contact","Contact",""}
+  Ui{"notice","update","Updated","All changes saved"}
+  Ui{"quote","quote","Less noise.","Studio notes"}
+  Ui{"timeline","version","First release","Today 10:30"}
+  Ui{"code","command","Check","vay check lab.vay"}
+  Ui{"banner","new","New season","Winter collection"}
+  Ui{"receipt","bill","Invoice","Items $48|Delivery $6|Total $54"}
+  Ui{"tile","tile","Workspace","Design systems"}
+  Ui{"link","link","VAY repository","https://github.com/Realjustawall/vay"}
+ Ge{}
+Ge{}
+Cs{"@","padding:28px;background:#10151e;accent-color:#76e1c4"}
+Cs{"lab","gap:20px"}
+Cs{"top","display:flex"}
+Cs{"brand","font-size:22px"}
+Cs{"state","font-size:13px;color:#98adcc"}
+Cs{"grid","grid-template-columns:repeat(3,1fr);gap:14px"}
+Cs{"score","background:linear-gradient(90deg,#164044,#1c293a)"}
+Cs{"change","accent-color:#b6a1ff"}
+Cs{"@","when=mode:checked","background:#06080f;accent-color:#a79aff"}
+Cs{"grid","<=880","grid-template-columns:repeat(2,1fr)"}
+Cs{"grid","<=610","grid-template-columns:1fr"}

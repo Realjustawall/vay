@@ -9,10 +9,21 @@ typedef struct {
     const char *label;
     int slot, a, b, op;
 } Row;
+#ifdef VAY_OBJECT
+#include <stddef.h>
+_Static_assert(sizeof(Row)==32 && offsetof(Row,label)==8 && offsetof(Row,slot)==16, "Unexpected x64 row layout");
+extern double values[];
+extern const Row rows[];
+extern const size_t vay_count;
+extern void *controls[];
+extern double vay_calc(double, double, int);
+#define COUNT vay_count
+#else
 static double values[] = { /*values*/ };
 static const Row rows[] = { /*rows*/ };
 #define COUNT (sizeof(rows) / sizeof(rows[0]))
 static void *controls[COUNT];
+#endif
 static const char *error = "";
 
 static int valid(double x) {
@@ -21,12 +32,14 @@ static int valid(double x) {
 
 static void format_number(char *text, double value) {
     if (isnan(value)) { strcpy(text, "—"); return; }
+    if (valid(value) && (long long)value == value) {
+        snprintf(text, 64, "%lld", (long long)value);
+        return;
+    }
     for (int digits = 1; digits <= 17; ++digits) {
         snprintf(text, 64, "%.*g", digits, value);
         if (strtod(text, NULL) == value) break;
     }
-    if (valid(value) && (long long)value == value)
-        snprintf(text, 64, "%lld", (long long)value);
 }
 
 static void input_number(int slot, const char *text) {
@@ -46,12 +59,16 @@ static void execute(const Row *row) {
         double x = values[row->a], y = values[row->b];
         if (!valid(x) || !valid(y)) { error = "Enter two valid numbers."; return; }
         if (row->op == 3 && y == 0) { error = "Cannot divide by zero."; return; }
+#ifdef VAY_OBJECT
+        next = vay_calc(x,y,row->op);
+#else
         switch (row->op) {
             case 0: next = x+y; break;
             case 1: next = x-y; break;
             case 2: next = x*y; break;
             case 3: next = x/y; break;
         }
+#endif
     }
     if (!valid(next)) { error = "Number exceeds the supported range."; return; }
     values[row->slot] = next == 0 ? 0 : next;

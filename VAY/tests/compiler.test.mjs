@@ -1,6 +1,7 @@
+import {examplesByTarget} from '../tools/example-targets.mjs';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
-import {mkdtemp, readFile, readdir, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
@@ -15,7 +16,13 @@ import {verify} from '../src/verification.mjs';
 const cli = fileURLToPath(new URL('../cli.mjs', import.meta.url));
 const run = promisify(execFile);
 const examples = new URL('../examples/', import.meta.url);
-const programs = (await readdir(examples)).filter(name => name.endsWith('.vay')).sort();
+const {web: programs, win64Only} = await examplesByTarget(examples);
+for (const name of win64Only) {
+  test(name + ' requires the native compiler', async () => {
+    const source = await readFile(new URL(name, examples), 'utf8');
+    assert.throws(() => parse(source), name === "analytics.vay" ? /Invalid widget/ : /Unknown instruction|Invalid authored tag|Unexpected character/);
+  });
+}
 const grants = appCapabilities;
 
 assert.ok(programs.length > 0, 'No example programs were found.');

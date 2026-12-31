@@ -1,5 +1,6 @@
+import {examplesByTarget} from '../tools/example-targets.mjs';
 import {fileURLToPath} from 'node:url';
-import {readFile, readdir} from 'node:fs/promises';
+import {readFile} from 'node:fs/promises';
 import {arch, cpus, platform, release} from 'node:os';
 import {performance} from 'node:perf_hooks';
 import {web} from '../src/build.mjs';
@@ -13,7 +14,7 @@ export async function benchmark(suite) {
   }
 
   const directory = new URL('../examples/', import.meta.url);
-  const files = (await readdir(directory)).filter(file => file.endsWith('.vay')).sort();
+  const {web: files, win64Only} = await examplesByTarget(directory);
   if (files.length === 0) throw new Error('The benchmark suite has no XNY examples.');
 
   const cases = [];
@@ -38,7 +39,7 @@ export async function benchmark(suite) {
   }
 
   return {
-    suite,
+    suite, win64Only,
     machine: {platform: platform(), release: release(), arch: arch(), cpu: cpus()[0]?.model, node: process.version},
     cases
   };
