@@ -1,0 +1,230 @@
+{
+  "corpus": {
+    "examples/abnama.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/analytics.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/calculator.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/capacity-fa.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/control-room.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/counter.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/data-desk.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/fieldwork.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/file-cabinet.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/hello.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/kits.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/lab.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/ledger.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/meridian.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/music.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/orbit.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/relay.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/review-workspace.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/signal-room.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/solstice.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/stock-ledger.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/surfaces/practice.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/surfaces/review.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/surfaces/stock.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/todo.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/ui-components.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "examples/vm-workbench.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "examples/watchtower.vay": {
+      "legacy_status": 1,
+      "diagnostic_parity": true
+    },
+    "native/direct/design-tests/handoff.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    },
+    "native/direct/design-tests/probe.vay": {
+      "legacy_status": 0,
+      "diagnostic_parity": true
+    }
+  },
+  "event_tests": {
+    "calculator.vay": {
+      "bytes_ms": [
+        [
+          20992,
+          251
+        ],
+        [
+          20992,
+          1106
+        ]
+      ],
+      "trace": "3 0 \r\n4 0 \r\n5 0 \r\n6 0 Cannot divide by zero.\r\n"
+    },
+    "counter.vay": {
+      "bytes_ms": [
+        [
+          20480,
+          182
+        ],
+        [
+          20992,
+          1002
+        ]
+      ],
+      "trace": "1 -1 \r\n2 1 \r\n3 3 \r\n"
+    },
+    "hello.vay": {
+      "bytes_ms": [
+        [
+          18432,
+          186
+        ],
+        [
+          18432,
+          1074
+        ]
+      ],
+      "trace": ""
+    },
+    "case0.vay": {
+      "bytes_ms": [
+        [
+          20480,
+          322
+        ],
+        [
+          20480,
+          1337
+        ]
+      ],
+      "trace": "0 10 \r\n1 4 \r\n2 -3 \r\n"
+    },
+    "case1.vay": {
+      "bytes_ms": [
+        [
+          20480,
+          193
+        ],
+        [
+          20480,
+          951
+        ]
+      ],
+      "trace": "0 4 Cannot divide by zero.\r\n1 -3 \r\n2 -1.3333333333333333 \r\n"
+    },
+    "case2.vay": {
+      "bytes_ms": [
+        [
+          20480,
+          213
+        ],
+        [
+          19456,
+          1259
+        ]
+      ],
+      "trace": "0 2147483647 Number exceeds the supported range.\r\n"
+    },
+    "case3.vay": {
+      "bytes_ms": [
+        [
+          20480,
+          614
+        ],
+        [
+          19968,
+          875
+        ]
+      ],
+      "trace": "0 6 \r\n1 18 \r\n"
+    },
+    "case4.vay": {
+      "bytes_ms": [
+        [
+          20480,
+          134
+        ],
+        [
+          20480,
+          829
+        ]
+      ],
+      "trace": "0 0.3333333333333333 \r\n1 -6.666666666666667 \r\n"
+    }
+  }
+}

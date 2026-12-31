@@ -1,0 +1,133 @@
+// Version 1: each event lowers to a separate straight-line arithmetic block.
+// No user text becomes executable source. The caller owns the f64 slots.
+static void verifyForm(const Compiler& c){
+ require(!c.visual&&!c.workers,"native form backend: unsupported program family, no fallback");
+ require(!c.initial.empty()&&!c.program.empty(),"Missing form storage");
+ auto valid=[&](int slot){return slot>=0&&size_t(slot)<c.initial.size();};
+ for(const auto& r:c.program){
+  require(r.source<=c.src.size()&&r.kind>=Compiler::Kind::TEXT&&r.kind<=Compiler::Kind::CALC,"Bad row IR");
+  if(r.kind>=Compiler::Kind::INPUT)require(valid(r.slot),"Invalid IR write");
+  if(r.kind==Compiler::Kind::CALC)
+   require(valid(r.a)&&valid(r.b)&&r.op>=0&&r.op<=3,"Invalid IR calculation");
+ }
+}
+static S formModule(const Compiler& c){
+ verifyForm(c);
+ S code=R"ABI(
+typedef unsigned int u32;
+static int in_range(double v){return v>=-9007199254740991.0&&v<=9007199254740991.0;}
+)ABI";
+ code+="unsigned vay_slots_v1(void){return "+to_string(c.initial.size())+";}\n";
+ code+="unsigned vay_rows_v1(void){return "+to_string(c.program.size())+";}\n";
+ code+="int vay_init_v1(double *v,u32 n){if(!v||n<vay_slots_v1())return 1;\n";
+ for(size_t i=0;i<c.initial.size();++i)
+  code+="v["+to_string(i)+"]="+to_string(c.initial[i])+".0;\n";
+ code+="return 0;}\nint vay_event_v1(double *v,u32 n,u32 id,double input){if(!v||n<vay_slots_v1())return 1;\ndouble x,y,z;switch(id){\n";
+ auto value=[](int i){return "v["+to_string(i)+"]";};
+ for(size_t i=0;i<c.program.size();++i){
+  auto& r=c.program[i];using K=Compiler::Kind;
+  if(r.kind<K::INPUT||r.kind==K::OUTPUT)continue;
+  S dest=value(r.slot);
+  code+="case "+to_string(i)+":\n";
+  if(r.kind==K::INPUT){
+   code+=dest+"=input;return 0;\n";continue;
+  }
+  if(r.kind==K::CALC){
+   code+="x="+value(r.a)+";y="+value(r.b)+";if(!in_range(x)||!in_range(y))return 3;\n";
+   if(r.op==3)code+="if(y==0)return 4;\n";
+   code+="z=x"+S(1,"+-*/"[r.op])+"y;\n";
+  }else{
+   code+="z="+to_string(r.a)+".0;\n";
+   if(r.kind==K::ADD)code+="if(!in_range("+dest+"))return 2;z+="+dest+";\n";
+  }
+  code+="if(!in_range(z))return 5;"+dest+"=z==0?0:z;return 0;\n";
+ }
+ return code+"default:return 6;}}\n";
+}
+static S nativeWindows(Compiler& c){
+ S module=formModule(c);
+ S host=c.reference();
+ auto start=host.find("static void execute(const Row *row)");
+ auto end=host.find("static void smoke(void)",start);
+ require(start!=S::npos&&end!=S::npos,"Windows runtime ABI mismatch");
+ host.replace(start,end-start,module+R"ABI(
+static void execute(const Row *row){
+ static const char *errors[]={"","Invalid storage.","Enter a valid number.","Enter two valid numbers.",
+ "Cannot divide by zero.","Number exceeds the supported range.","Invalid event."};
+ error=errors[vay_event_v1(values,vay_slots_v1(),(unsigned)(row-rows),0)];
+}
+)ABI");
+ return host;
+}
+// Linux CLI adapter for the verified, single-worker i32 sum operation.
+static S linuxReduction(const Compiler& c){
+ require(c.workers==1&&!c.network,"Native Linux executable requires single-worker file reduction");
+ return R"VAY(
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <errno.h>
+static int64_t sum(const int32_t *data, size_t n){
+ int64_t total=0;
+ for(size_t i=0;i<n;i++)total+=data[i];
+ return total;
+}
+int main(int argc,char** argv){
+ if(argc!=2)return 2;
+ if(!strcmp(argv[1],"--smoke")){
+  const int32_t values[]={INT32_MIN,INT32_MAX,-4,17,3};
+  return sum(values,5)!=15;
+ }
+ int fd=open(argv[1],O_RDONLY|O_NONBLOCK|O_CLOEXEC);
+ if(fd<0)return 3;
+ struct stat st;
+ if(fstat(fd,&st)||!S_ISREG(st.st_mode)||st.st_size<0||st.st_size>(1LL<<32)||st.st_size%4){
+  close(fd);return 2;
+ }
+ static int32_t data[16384];
+ int64_t total=0;
+ for(off_t left=st.st_size;left>0;){
+  size_t bytes=left<sizeof(data)?(size_t)left:sizeof(data);
+  for(size_t have=0;have<bytes;){
+   ssize_t n=read(fd,(char*)data+have,bytes-have);
+   if(n<0&&errno==EINTR)continue;
+   if(n<=0){close(fd);return 3;}
+   have+=(size_t)n;
+  }
+  total+=sum(data,bytes/4);left-=bytes;
+ }
+ close(fd);
+ printf("{\"count\":%llu,\"sum\":%lld}\n",(unsigned long long)st.st_size/4,(long long)total);
+ return 0;
+}
+)VAY";
+}
+static void crossModule(const Compiler& c,const wstring& target,const wstring& dest){
+ const bool android=target==L"android-arm64-abi-probe";
+ require(android||target==L"linux-x64"||target==L"linux-arm64","Unsupported native target");
+ bool executable=c.workers&&!android;
+ if(executable)require(dest.size()>4&&dest.substr(dest.size()-4)==L".elf","Expected .elf executable");
+ else require(dest.size()>3&&dest.substr(dest.size()-3)==L".so","Expected .so module");
+ require(GetFileAttributesW(dest.c_str())==INVALID_FILE_ATTRIBUTES,"Output exists");
+ auto code=executable?linuxReduction(c):formModule(c);
+ const wchar_t* zig=_wgetenv(L"VAY_ZIG");
+ require(zig&&wcslen(zig)>3&&zig[1]==L':'&&GetFileAttributesW(zig)!=INVALID_FILE_ATTRIBUTES,"Set VAY_ZIG to the absolute Zig executable path");
+ WCHAR dir[MAX_PATH]={},full[MAX_PATH]={},*base=nullptr;
+ DWORD len=GetTempPathW(MAX_PATH,dir);require(len&&len<MAX_PATH,"Invalid temporary path");
+ len=GetFullPathNameW(dest.c_str(),MAX_PATH,full,&base);require(len&&len<MAX_PATH&&base,"Invalid module path");*base=0;
+ Temp source(dir),stage(full);
+ source.write(code.data(),code.size());
+ wstring in=L"\""+wstring(source.name)+L"\"",out=L"\""+wstring(stage.name)+L"\"";
+ auto triple=android?L"aarch64-linux-android":target==L"linux-x64"?L"x86_64-linux-musl":L"aarch64-linux-musl";
+ // Freestanding ELF with no libc imports. Android target ABI probe only, not an APK.
+ auto status=executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-Os",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
+ require(status==0,"Native link failed");
+ unsigned char hdr[64]={};FILE* f=_wfopen(stage.name,L"rb");require(f,"Missing module");
+ auto got=fread(hdr,1,64,f);fclose(f);
+ require(got==64&&!memcmp(hdr,"\177ELF\2\1\1",7)&&hdr[16]==(executable?2:3)&&!hdr[17]&&hdr[18]==(target==L"linux-x64"?62:183)&&!hdr[19],"Unexpected ELF class or target");
+ require(MoveFileW(stage.name,dest.c_str()),"Cannot publish module");
+}
+

@@ -142,6 +142,7 @@ struct Temp {
   require(!err&&size==n,"Write failed");
  }
 };
+#include "universal.inc"
 static S json(const S& value){
  S out="\"";
  for(unsigned char ch:value){
@@ -164,12 +165,21 @@ int wmain(int argc,wchar_t** argv){
    require(rc==0,"Pixel Copy failed. Install Python 3 with Pillow and Tk.");return 0;
   }
   if(argc==3&&!wcscmp(argv[1],L"inspect")){inspect(argv[2]);return 0;}
+  bool native=argc>=2&&!wcscmp(argv[1],L"build-native");
+  if(native)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-x64|linux-arm64|android-arm64-abi-probe");
   bool check=report||(argc==3&&!wcscmp(argv[1],L"check"));
   bool ref=argc==4&&!wcscmp(argv[1],L"build-c");
-  require(check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose file.vay | vay build|build-c file.vay output.exe");
+  require(native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose file.vay | vay build|build-c file.vay output.exe");
   FILE* file=_wfopen(argv[2],L"rb");require(file,"Cannot read source");
   fseek(file,0,SEEK_END);long size=ftell(file);rewind(file);if(size<=0||size>4194304){fclose(file);throw runtime_error("Invalid source size");}c.src.resize(size);size_t len=fread(&c.src[0],1,c.src.size(),file);bool bad=ferror(file);fclose(file);
   require(!bad&&len==size_t(size),"Source too large or unreadable");c.src.resize(len);phase="parse";c.parse();phase="ir";c.finalize();phase="asset";c.attach(argv[2],L"");
+  if(native){
+   phase="native";
+   fprintf(stderr,"backend=native experimental target=%ls fallback=disabled\n",argv[4]);
+   if(wcscmp(argv[4],L"windows-x64")){crossModule(c,argv[4],argv[3]);return 0;}
+   require(sizeof(void*)==8,"Use an x64 compiler for windows-x64");
+   verifyForm(c);
+  }
   if(!check){
    wstring dest=argv[3];require(dest.size()>4&&!_wcsicmp(dest.c_str()+dest.size()-4,L".exe"),"Expected .exe destination");
    require(GetFileAttributesW(dest.c_str())==INVALID_FILE_ATTRIBUTES,"Output exists");
@@ -179,8 +189,8 @@ int wmain(int argc,wchar_t** argv){
    require(n&&n<MAX_PATH&&base&&dest.find(L'"')==wstring::npos,"Invalid path");
    *base=0;
    Temp source(temp),obj(temp),stage(full);
-   bool direct=sizeof(void*)==8&&!ref&&!c.visual&&!c.workers;
-   auto code=c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
+   bool direct=!native&&sizeof(void*)==8&&!ref&&!c.visual&&!c.workers;
+   auto code=native?nativeWindows(c):c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
    source.write(code.data(),code.size());
    auto quote=[](wstring path){return L"\""+path+L"\"";};
    wstring in=quote(source.name),out=quote(stage.name);

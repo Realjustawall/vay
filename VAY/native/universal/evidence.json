@@ -1,0 +1,18 @@
+{
+  "compiler": "9fae2d2ac8a4a04da3435f5bb7071db57fee5fefe7898a2bc4184a1f94349f6c",
+  "zig": "0.14.1",
+  "gcc": "16.1.0",
+  "linux": "WSL x86_64, verify_linux.py passed",
+  "arm64": "ELF structure only, no execution",
+  "windows": "verify.py passed",
+  "ui": "Default VayFy initial frame RGB identical at 1438x892. No experimental UI support.",
+  "sha256": {
+    "arm.so": "3b202c0eba6faa8d0ace91c47d057f41785ec8fc40c481b8206b062cb21b1da1",
+    "calculator.so": "a7967d22134585af6a2b41cc86efe50796570362775bfa3e65df3c85c39c1a59",
+    "probe.so": "3b202c0eba6faa8d0ace91c47d057f41785ec8fc40c481b8206b062cb21b1da1",
+    "sum.elf": "74de7878fb73975024bd703bbfc28edfe683add62995db7e1c7a554bd3608885",
+    "windows.json": "f6a61508f8f156bc1428232e0625500632b96d5e99da0d455fdeb804560b43ce"
+  },
+  "before": "914cb8546ea173c71ec5685a2858e848ade526b95950d619b6f7fd2fc77d0ed0",
+  "after": "914cb8546ea173c71ec5685a2858e848ade526b95950d619b6f7fd2fc77d0ed0"
+}
