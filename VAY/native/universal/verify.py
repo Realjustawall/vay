@@ -3,6 +3,8 @@ from pathlib import Path
 import hashlib, json, subprocess, sys, tempfile, time
 
 baseline, candidate = map(Path, sys.argv[1:3])
+windows = sys.argv[3] if len(sys.argv)>3 else 'windows-x64'
+assert windows in ('windows-x64','windows-pe-x64')
 manifest = json.loads(Path('native/universal/baseline.json').read_text())
 def call(*args):
     return subprocess.run(args,capture_output=True,timeout=75)
@@ -23,7 +25,7 @@ with tempfile.TemporaryDirectory() as tmp:
         old,new=root/'old.exe',root/'new.exe'
         stats=[]
         outputs=[]
-        for args in [(baseline,'build',path,old),(candidate,'build-native',path,new,'windows-x64')]:
+        for args in [(baseline,'build',path,old),(candidate,'build-native',path,new,windows)]:
             start=time.perf_counter()
             ok(*args)
             exe=args[3]
@@ -31,7 +33,7 @@ with tempfile.TemporaryDirectory() as tmp:
             outputs.append(ok(exe,'--smoke'))
         assert outputs[0]==outputs[1],(path,outputs)
         results['event_tests'][path.name]=dict(bytes_ms=stats,trace=outputs[0].decode('utf8','replace'))
-        assert call(candidate,'build-native',path,new,'windows-x64').returncode
+        assert call(candidate,'build-native',path,new,windows).returncode
         old.unlink()
         new.unlink()
 
@@ -71,7 +73,7 @@ with tempfile.TemporaryDirectory() as tmp:
         invalid=root/'invalid.vay'
         invalid.write_text('@A.N{1}C{0,%d,0,0}'%rng.randint(1,65535))
         dest=root/'invalid.exe'
-        assert call(candidate,'build-native',invalid,dest,'windows-x64').returncode==1 and not dest.exists()
+        assert call(candidate,'build-native',invalid,dest,windows).returncode==1 and not dest.exists()
     results['invalid_register_rejections']=64
     for src,target in [('music','windows-x64'),('analytics','windows-x64'),('counter','unknown')]:
         dest=root/'reject.exe'

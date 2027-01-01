@@ -11,7 +11,7 @@ static void verifyForm(const Compiler& c){
    require(valid(r.a)&&valid(r.b)&&r.op>=0&&r.op<=3,"Invalid IR calculation");
  }
 }
-static S formModule(const Compiler& c){
+static S formModule(const Compiler& c,bool hot=false){
  verifyForm(c);
  S code=R"ABI(
 typedef unsigned int u32;
@@ -22,11 +22,27 @@ static int in_range(double v){return v>=-9007199254740991.0&&v<=9007199254740991
  code+="int vay_init_v1(double *v,u32 n){if(!v||n<vay_slots_v1())return 1;\n";
  for(size_t i=0;i<c.initial.size();++i)
   code+="v["+to_string(i)+"]="+to_string(c.initial[i])+".0;\n";
- code+="return 0;}\nint vay_event_v1(double *v,u32 n,u32 id,double input){if(!v||n<vay_slots_v1())return 1;\ndouble x,y,z;switch(id){\n";
+ code+="return 0;}\nint vay_event_v1(double *v,u32 n,u32 id,double input){if(!v||n<vay_slots_v1())return 1;\ndouble x,y,z;\n";
+ // Fuse adjacent input rows whose destination slots are contiguous.
+ vector<bool> grouped(c.program.size());
+ for(size_t i=0;i<c.program.size();){
+  const auto& row=c.program[i];
+  if(row.kind!=Compiler::Kind::INPUT){++i;continue;}
+  size_t j=i+1;
+  while(j<c.program.size()&&c.program[j].kind==Compiler::Kind::INPUT&&
+        c.program[j].slot==row.slot+int(j-i))++j;
+  if(j-i>1){
+   S relative="(id-"+to_string(i)+"u)";
+   code+="if("+relative+"<"+to_string(j-i)+"u){v["+to_string(row.slot)+"+"+relative+"]=input;return 0;}\n";
+   fill(grouped.begin()+i,grouped.begin()+j,true);
+  }
+  i=j;
+ }
+ code+="switch(id){\n";
  auto value=[](int i){return "v["+to_string(i)+"]";};
  for(size_t i=0;i<c.program.size();++i){
   auto& r=c.program[i];using K=Compiler::Kind;
-  if(r.kind<K::INPUT||r.kind==K::OUTPUT)continue;
+  if(grouped[i]||r.kind<K::INPUT||r.kind==K::OUTPUT)continue;
   S dest=value(r.slot);
   code+="case "+to_string(i)+":\n";
   if(r.kind==K::INPUT){
@@ -41,6 +57,11 @@ static int in_range(double v){return v>=-9007199254740991.0&&v<=9007199254740991
    if(r.kind==K::ADD)code+="if(!in_range("+dest+"))return 2;z+="+dest+";\n";
   }
   code+="if(!in_range(z))return 5;"+dest+"=z==0?0:z;return 0;\n";
+ }
+ if(hot){
+  const S test="if(!v||n<vay_slots_v1())";
+  for(size_t index=0;(index=code.find(test,index))!=S::npos;)
+   code.replace(index,test.size(),"if(__builtin_expect(!v,0)||__builtin_expect(n<vay_slots_v1(),0))");
  }
  return code+"default:return 6;}}\n";
 }
@@ -152,7 +173,8 @@ static void crossModule(const Compiler& c,const wstring& target,const wstring& d
  else require(dest.size()>3&&dest.substr(dest.size()-3)==L".so","Expected .so module");
  require(GetFileAttributesW(dest.c_str())==INVALID_FILE_ATTRIBUTES,"Output exists");
  const bool net=c.network&&target==L"linux-x64";
- auto code=net?S(linuxHttp):gtk?formData(c,false):executable?linuxReduction(c):formModule(c);
+ bool hot=target==L"linux-x64";
+ auto code=net?S(linuxHttp):gtk?formData(c,false):executable?linuxReduction(c):formModule(c,hot);
  const wchar_t* zig=_wgetenv(L"VAY_ZIG");
  require(zig&&wcslen(zig)>3&&zig[1]==L':'&&GetFileAttributesW(zig)!=INVALID_FILE_ATTRIBUTES,"Set VAY_ZIG to the absolute Zig executable path");
  WCHAR dir[MAX_PATH]={},full[MAX_PATH]={},*base=nullptr;
@@ -176,7 +198,7 @@ static void crossModule(const Compiler& c,const wstring& target,const wstring& d
   search=L"\"-L"+wstring(sdk)+L"\"";
   headers=L"\"-I"+wstring(sdk)+L"/usr/include/x86_64-linux-gnu\"";
  }
- auto status=net?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",L"x86_64-linux-gnu",L"-x",L"c",L"-O2",L"-s",L"-fno-pie",L"-no-pie",in.c_str(),headers.c_str(),search.c_str(),L"-lcurl",L"-o",out.c_str(),(wchar_t*)0):gtk?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",L"x86_64-linux-gnu",L"-x",L"c",L"-Os",L"-s",L"-fno-pie",L"-no-pie",in.c_str(),search.c_str(),L"-lgtk-3",L"-lgobject-2.0",L"-lglib-2.0",L"-o",out.c_str(),(wchar_t*)0):executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-pthread",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-Os",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
+ auto status=net?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",L"x86_64-linux-gnu",L"-x",L"c",L"-O2",L"-s",L"-fno-pie",L"-no-pie",in.c_str(),headers.c_str(),search.c_str(),L"-lcurl",L"-o",out.c_str(),(wchar_t*)0):gtk?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",L"x86_64-linux-gnu",L"-x",L"c",L"-Os",L"-s",L"-fno-pie",L"-no-pie",in.c_str(),search.c_str(),L"-lgtk-3",L"-lgobject-2.0",L"-lglib-2.0",L"-o",out.c_str(),(wchar_t*)0):executable?_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",L"-O2",L"-pthread",L"-static",L"-s",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):_wspawnl(_P_WAIT,zig,L"zig",L"cc",L"-target",triple,L"-x",L"c",hot?L"-O3":L"-Os",hot?L"-fomit-frame-pointer":L"-fno-omit-frame-pointer",L"-nostdlib",L"-ffreestanding",L"-fno-stack-protector",L"-fPIC",L"-shared",L"-Wl,-z,defs",L"-Wl,-z,max-page-size=16384",in.c_str(),L"-o",out.c_str(),(wchar_t*)0);
  require(status==0,"Native link failed");
  unsigned char hdr[64]={};FILE* f=_wfopen(stage.name,L"rb");require(f,"Missing module");
  auto got=fread(hdr,1,64,f);fclose(f);

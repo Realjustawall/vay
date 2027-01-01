@@ -1,0 +1,61 @@
+{
+  "revision": "d82c18f9d677845cc3be17436471a3d912a89277",
+  "repository": "https://github.com/anomalyco/blood",
+  "license": "MIT",
+  "verified_blobs": 4608,
+  "sections": {
+    "compiler": {
+      "count": 2569,
+      "bytes": 112199710,
+      "verified": 2569
+    },
+    "apps": {
+      "count": 731,
+      "bytes": 22358563,
+      "verified": 731
+    },
+    "backend": {
+      "count": 491,
+      "bytes": 25947573,
+      "verified": 491
+    },
+    "bench": {
+      "count": 200,
+      "bytes": 3033216,
+      "verified": 200
+    },
+    "linker": {
+      "count": 118,
+      "bytes": 4820735,
+      "verified": 118
+    },
+    "std": {
+      "count": 708,
+      "bytes": 26850333,
+      "verified": 0
+    },
+    "pkg": {
+      "count": 3141,
+      "bytes": 90483034,
+      "verified": 301
+    },
+    "docs": {
+      "count": 61,
+      "bytes": 258352,
+      "verified": 61
+    }
+  },
+  "release": "v0.0.30",
+  "compiler_id": "29ac5249",
+  "archive": "cd2afe5aeeb4a63d72cf7800b27bb349a99b069ddbae7592852778dbf9fddbec",
+  "exe": "b140ce823490fffd26022b20d885490147b599a667d5eb3be40050dd8a7fad71",
+  "exe_bytes": 47912368,
+  "archive_bytes": 117221685,
+  "artifacts": {
+    "quad": "d1daaa05e1eead029d9bd4d0047ed8de19e7a86a7b5439528a3c2120dbd1c1e0",
+    "rust.so": "b20e0885e17971b7ff369f554087b96ef06d4846eb74bb2addd44f88ea0c6fec",
+    "vay.so": "73ba4320fb501d59d5f5f779466c5e95df49b16f2b689a0ef082160a0f668844",
+    "c.so": "547521b2478a479b1b33c07f594d56bf286c3397f59f8352eabde63ae0845c00",
+    "matched/c.so": "fd8263a0878b3a91a02d2d1c974e8a2dd6ac839dc7dd56e4bc33a1195653cebc"
+  }
+}

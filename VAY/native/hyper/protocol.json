@@ -1,0 +1,47 @@
+{
+  "checkpoint": "7e7104d0535f452ebfe901d5ba198ef2777e3062",
+  "files": {
+    "examples/calculator.vay": "821f5b5effe18a465a5548ffc74e4cb8ffd97427493b1a2c93b17206185e37ec",
+    "examples/counter.vay": "bc75e804cdc0ea91ce6ec595222c261b2ff0895f8f915f71ba811f96c91baacf",
+    "examples/hello.vay": "ebbd6184e8f258b26085786d8cfa8e68c1e623185792d3b58759448a2f7ee31a",
+    "examples/music.vay": "1c9ce4966668f09061608e8e82d4d43a557cc5e9e6cfb0267de7ffd6b9be1369",
+    "examples/analytics.vay": "cf55088d6395b0acaf9623f11b4c100acf2a2f067ffa712dae2e06ef0a9db457",
+    "native/universal/form.vay": "d3cf318dcd78c88c040da37888391458d23d8bfc5b786101cd1a292734e9cae6",
+    "native/universal/named.vay": "592c79c819b8da9c2f734772f5c852c88c4ea9c7e94cf5547cef250fe21dd462",
+    "native/universal/parallel.vay": "843e123690c5ec1fe6449a0d7e709493360356b018f7aad887dc9e64b63cf38b",
+    "native/universal/sum.vay": "595fc31b0371e87e6d7185c3a1386332fecca8f0001309fdfb7b59de193e89d3"
+  },
+  "seed": 57231,
+  "pairs": 31,
+  "primary": "Process wall milliseconds including return with checked artifact, randomized pairs. Smoke verification outside timed region.",
+  "noise": "5% relative median improvement minimum, lower paired bootstrap 95% bound above 5%. First pair reported separately.",
+  "targets": [
+    "fresh output",
+    "unchanged validated output",
+    "one file change",
+    "corruption",
+    "concurrent builds"
+  ],
+  "holdout": "counter",
+  "control": "Previous build-native windows-x64 with GCC. Existing outputs are rejected, not unchanged hits.",
+  "unsupported": "No speed win for missing equivalent workloads. Compare Blood/Rust/C for equivalent native kernels and React for UI only. Include complete deployment.",
+  "other": [
+    "transitive change",
+    "branching",
+    "recursion",
+    "collections",
+    "strings",
+    "allocation",
+    "IO",
+    "compression",
+    "SIMD",
+    "parallel",
+    "network",
+    "DB",
+    "UI",
+    "audio",
+    "tensor",
+    "GPU",
+    "inference"
+  ]
+}

@@ -1,0 +1,21 @@
+namespace arith
+@repr(C)
+pub struct Slots {
+ a: f64
+ b: f64
+ z: f64
+}
+fn valid(x: f64) -> bool { x >= -9007199254740991.0 && x <= 9007199254740991.0 }
+@export("product")
+pub fn product(mut v: Slots, n: u32, row: u32, value: f64) -> i32 {
+ if n < 3 { return 1 }
+ if row == 0 { v.a = value; return 0 }
+ if row == 1 { v.b = value; return 0 }
+ if row != 2 { return 6 }
+ if !valid(v.a) || !valid(v.b) { return 3 }
+ let result = v.a * v.b
+ if !valid(result) { return 5 }
+ if result == 0.0 { v.z = 0.0 } else { v.z = result }
+ 0
+}
+pub fn main() { let v = Slots { a: 1.0, b: 3.0, z: 0.0 }; assert product(mut v, 3, 2, 0.0) == 0 }

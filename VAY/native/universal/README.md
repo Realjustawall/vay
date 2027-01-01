@@ -70,3 +70,5 @@ Next, isolate generated form logic from the Windows host and link it to a prebui
 
 
 See the [native Form checkpoint](checkpoint/README.md) for VNT1, VNB1, event debugging, Android CLI and benchmark evidence.
+
+[Hypercore preview](../hyper/README.md) covers direct Windows forms, memory planning and comparative measurements.

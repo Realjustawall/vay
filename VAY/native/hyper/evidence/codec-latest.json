@@ -1,0 +1,123 @@
+{
+  "dictionary_sha256": "5b0c4ea099e5a0caf6a1f19aa42d3e1cfcd7d7b16d8d5bf89e98fba20dc6e221",
+  "cases": {
+    "analytics.vay": {
+      "source": 4233,
+      "sha256": "cf55088d6395b0acaf9623f11b4c100acf2a2f067ffa712dae2e06ef0a9db457",
+      "tokens": 12819,
+      "pack": 3930
+    },
+    "calculator.vay": {
+      "source": 61,
+      "sha256": "821f5b5effe18a465a5548ffc74e4cb8ffd97427493b1a2c93b17206185e37ec",
+      "tokens": 200,
+      "pack": 71
+    },
+    "counter.vay": {
+      "source": 16,
+      "sha256": "bc75e804cdc0ea91ce6ec595222c261b2ff0895f8f915f71ba811f96c91baacf",
+      "tokens": 58,
+      "pack": 26
+    },
+    "hello.vay": {
+      "source": 27,
+      "sha256": "ebbd6184e8f258b26085786d8cfa8e68c1e623185792d3b58759448a2f7ee31a",
+      "tokens": 99,
+      "pack": 36
+    },
+    "kits.vay": {
+      "source": 33,
+      "sha256": "8f0dc546e348d43316f6a3945cf47cd3de975e3c0164a794cf17a585ffc5f07f",
+      "tokens": 122,
+      "pack": 43
+    },
+    "lab.vay": {
+      "source": 1980,
+      "sha256": "252c81e9c8a4b3bc4726faf4e2d594bf785984c9343f9c39316f5d6cf9edaea5",
+      "tokens": 6180,
+      "pack": 1849
+    },
+    "meridian.vay": {
+      "source": 2422,
+      "sha256": "cd73eb211348a1666d362c08d9ef8b3aa40ee75220f5761796c60589c37fb628",
+      "tokens": 7740,
+      "pack": 2299
+    },
+    "music.vay": {
+      "source": 17145,
+      "sha256": "1c9ce4966668f09061608e8e82d4d43a557cc5e9e6cfb0267de7ffd6b9be1369",
+      "tokens": 49062,
+      "pack": 16016
+    },
+    "orbit.vay": {
+      "source": 221,
+      "sha256": "b59667e091910dc5fee60c3fd87a4555a9933438bc1a675ee64d4d98b0b9cd2a",
+      "tokens": 691,
+      "pack": 216
+    },
+    "solstice.vay": {
+      "source": 4539,
+      "sha256": "a47135e27b5344692d972e33c86c2d27b1a91aaa32f5457e36413a974e6b9ce3",
+      "tokens": 15108,
+      "pack": 4366
+    },
+    "ui-components.vay": {
+      "source": 403,
+      "sha256": "65206ff2a92172a77d35571f24b7a6dab0b5a9d853b5925a7820963c6d277f1f",
+      "tokens": 1441,
+      "pack": 409
+    },
+    "form.vay": {
+      "source": 30,
+      "sha256": "d3cf318dcd78c88c040da37888391458d23d8bfc5b786101cd1a292734e9cae6",
+      "tokens": 105,
+      "pack": 38
+    },
+    "http.vay": {
+      "source": 32,
+      "sha256": "f617295c2acb70ebd2abbfd7c6228c3261fb46306f55460c580896bb4a346e4a",
+      "tokens": 88,
+      "pack": 36
+    },
+    "named.vay": {
+      "source": 145,
+      "sha256": "592c79c819b8da9c2f734772f5c852c88c4ea9c7e94cf5547cef250fe21dd462",
+      "tokens": 431,
+      "pack": 141
+    },
+    "parallel.vay": {
+      "source": 32,
+      "sha256": "843e123690c5ec1fe6449a0d7e709493360356b018f7aad887dc9e64b63cf38b",
+      "tokens": 87,
+      "pack": 36
+    },
+    "sum.vay": {
+      "source": 33,
+      "sha256": "595fc31b0371e87e6d7185c3a1386332fecca8f0001309fdfb7b59de193e89d3",
+      "tokens": 88,
+      "pack": 36
+    },
+    "bom.vay": {
+      "source": 160,
+      "sha256": "b456498a76d28d6759a2011b9cadf5670a08971f8f977b619dea03144162988b",
+      "tokens": 465,
+      "pack": 149
+    }
+  },
+  "skipped": [
+    "abnama.vay",
+    "capacity-fa.vay",
+    "control-room.vay",
+    "data-desk.vay",
+    "fieldwork.vay",
+    "file-cabinet.vay",
+    "ledger.vay",
+    "relay.vay",
+    "review-workspace.vay",
+    "signal-room.vay",
+    "stock-ledger.vay",
+    "todo.vay",
+    "vm-workbench.vay",
+    "watchtower.vay"
+  ]
+}

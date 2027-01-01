@@ -34,5 +34,10 @@ if($LASTEXITCODE){throw 'Event runtime failed'}
 $object=[IO.File]::ReadAllBytes("$dir/events.o")
 [IO.File]::AppendAllText("$dir/runtime.h", 'static const unsigned char eventObject[]={'+($object -join ',')+'};')
 @("#define GCC_PATH L`"$gcc`"", 'static const char linuxHttp[]=R"VAY('+$transport+')VAY";','static const char jniBridge[]=R"VAY('+$jni+')VAY";','static const char gtkHost[]=R"VAY('+$gtk+')VAY";','static const char reduceCode[]=R"VAY('+$reduce+')VAY";','static const char surfaceRuntime[]=R"VAY('+$surface+')VAY";','static const char analyticsRuntime[]=R"VAY('+$analytics+')VAY";','static const char scene[]=R"VAY('+$scene+')VAY";','static const char widgetCode[]=R"VAY('+$widgets+')VAY";','static const char artRuntime[]=R"VAY('+$art+')VAY";','static const char machine[]=R"VAY('+$machine+')VAY";','static const char ui[]=R"VAY('+$ui+')VAY";') -join "`n" | Set-Content "$dir/templates.h" -Encoding utf8
+# Build the GUI host once when building the toolchain.
+gcc -std=c11 -Oz -flto -s -mwindows -I "$PSScriptRoot" -DVAY_IMAGE "$dir/runtime.c" "-Wl,--no-insert-timestamp" -o "$dir/host.exe" -lgdi32 -lcomdlg32 -lcomctl32 -lshell32
+if($LASTEXITCODE){throw 'PE host failed'}
+$object=[IO.File]::ReadAllBytes("$dir/host.exe")
+[IO.File]::AppendAllText("$dir/runtime.h", 'static const unsigned char imageHost[]={'+($object -join ',')+'};')
 g++ -I $dir -std=c++17 -Os -s -static -municode "$PSScriptRoot/compiler.cpp" -o "$env:TEMP/vay.exe"
 if($LASTEXITCODE){throw 'Compilation failed'}

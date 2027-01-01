@@ -114,6 +114,9 @@ static LRESULT CALLBACK handle(HWND window, UINT msg, WPARAM w, LPARAM l) {
 }
 
 int main(int argc, char **argv) {
+#ifdef VAY_IMAGE
+    if (!load_image()) return 2;
+#endif
     if (argc == 2 && !strcmp(argv[1],"--smoke")) {
 #ifndef VAY_STATIC_TEXT
         smoke();

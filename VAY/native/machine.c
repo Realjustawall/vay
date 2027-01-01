@@ -9,7 +9,9 @@ typedef struct {
     const char *label;
     int slot, a, b, op;
 } Row;
-#ifdef VAY_OBJECT
+#ifdef VAY_IMAGE
+#include "image_host.h"
+#elif defined(VAY_OBJECT)
 #include <stddef.h>
 #ifdef _WIN64
 _Static_assert(sizeof(Row)==32 && offsetof(Row,label)==8 && offsetof(Row,slot)==16, "Unexpected x64 row layout");
@@ -72,7 +74,9 @@ static void execute(const Row *row) {
         double x = values[row->a], y = values[row->b];
         if (!valid(x) || !valid(y)) { error = "Enter two valid numbers."; return; }
         if (row->op == 3 && y == 0) { error = "Cannot divide by zero."; return; }
-#ifdef VAY_OBJECT
+#ifdef VAY_IMAGE
+        next = vay_ops[row-rows](values);
+#elif defined(VAY_OBJECT)
         next = vay_calc(x,y,row->op);
 #else
         switch (row->op) {

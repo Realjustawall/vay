@@ -157,6 +157,8 @@ static S json(const S& value){
 }
 #include "codec.inc"
 #include "debug.inc"
+#include "image.inc"
+#include "planner.inc"
 #include "android.inc"
 int wmain(int argc,wchar_t** argv){
  Compiler c;
@@ -164,6 +166,7 @@ int wmain(int argc,wchar_t** argv){
  const char* phase="input";
  try {
   if(argc>=2&&!wcscmp(argv[1],L"android"))return androidCommand(argc,argv);
+  if(argc==3&&!wcscmp(argv[1],L"plan-memory"))return arena::plan(argv[2]);
   if(argc==2&&!wcscmp(argv[1],L"vocabulary")){codec::vocabulary();return 0;}
   bool pack=argc==4&&!wcscmp(argv[1],L"pack");
   bool unpack=argc==4&&!wcscmp(argv[1],L"unpack");
@@ -177,13 +180,14 @@ int wmain(int argc,wchar_t** argv){
    require(rc==0,"Pixel Copy failed. Install Python 3 with Pillow and Tk.");return 0;
   }
   if(argc==3&&!wcscmp(argv[1],L"inspect")){inspect(argv[2]);return 0;}
+  bool rebuild=argc==4&&!wcscmp(argv[1],L"rebuild-pe");
   bool debug=argc==4&&!wcscmp(argv[1],L"build-debug");
   bool native=debug||argc>=2&&!wcscmp(argv[1],L"build-native");
-  if(native&&!debug)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-gtk-x64|linux-x86|linux-x64|linux-arm64|android-jni-source|android-arm64-abi-probe");
+  if(native&&!debug)require(argc==5,"Usage: vay build-native input.vay output windows-pe-x64|windows-x64|linux-gtk-x64|linux-x86|linux-x64|linux-arm64|android-jni-source|android-arm64-abi-probe");
   bool analyze=argc==3&&!wcscmp(argv[1],L"analyze");
   bool check=analyze||report||(argc==3&&!wcscmp(argv[1],L"check"));
   bool ref=argc==4&&!wcscmp(argv[1],L"build-c");
-  require(convert||native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose|analyze file.vay | vay build|build-c file.vay output.exe");
+  require(rebuild||convert||native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose|analyze file.vay | vay build|build-c file.vay output.exe");
   FILE* file=_wfopen(argv[2],L"rb");require(file,"Cannot read source");
   fseek(file,0,SEEK_END);long size=ftell(file);rewind(file);if(size<=0||size>(codec::suffix(argv[2],L".vnt")?16777248:codec::suffix(argv[2],L".vnb")?4194316:4194304)){fclose(file);throw runtime_error("Invalid source size");}c.src.resize(size);size_t len=fread(&c.src[0],1,c.src.size(),file);bool bad=ferror(file);fclose(file);
   require(!bad&&len==size_t(size),"Source too large or unreadable");c.src.resize(len);
@@ -212,6 +216,7 @@ int wmain(int argc,wchar_t** argv){
    puts("]}");return 0;
   }
   phase="asset";c.attach(argv[2],L"");
+  if(rebuild||(native&&!debug&&!wcscmp(argv[4],L"windows-pe-x64"))){image::build(c,argv[2],argv[3],rebuild);return 0;}
   if(native){
    phase="native";
    fprintf(stderr,"backend=native experimental target=%ls fallback=disabled\n",debug?L"windows-debug":argv[4]);
