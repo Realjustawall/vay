@@ -1,0 +1,142 @@
+id,description,status,evidence,next
+1,Mandatory Continuation,unverified in this checkpoint,,Audit against existing implementation
+2,Current Known Deficiencies,unverified in this checkpoint,,Audit against existing implementation
+3,Absolute Development Priorities,unverified in this checkpoint,,Audit against existing implementation
+4,Complete Native Compiler Rewrite,unverified in this checkpoint,,Audit against existing implementation
+5,Zero JavaScript in the Production Native Compiler Core,unverified in this checkpoint,,Audit against existing implementation
+6,Safe Removal of Legacy JavaScript Compiler,unverified in this checkpoint,,Audit against existing implementation
+7,Separate Native and Web Capabilities,unverified in this checkpoint,,Audit against existing implementation
+8,Native Compiler Architecture,unverified in this checkpoint,,Audit against existing implementation
+9,Native Toolchain Independence,unverified in this checkpoint,,Audit against existing implementation
+10,Preserve Existing Output Backends,unverified in this checkpoint,,Audit against existing implementation
+11,Direct Native Binary Backend,unverified in this checkpoint,,Audit against existing implementation
+12,Backend Capability Transparency,unverified in this checkpoint,,Audit against existing implementation
+13,Unified Language Contract,partial,verify_codec.py,Expand coverage
+14,Authoritative Language Specification,unverified in this checkpoint,,Audit against existing implementation
+15,Complete Representation Round-Trip,partial,verify_codec.py,Expand coverage
+16,AI-Native Language Efficiency — Critical Objective,unverified in this checkpoint,,Audit against existing implementation
+17,Token Efficiency Definition,partial,tokens/results.json,Expand coverage
+18,Semantic Compression,unverified in this checkpoint,,Audit against existing implementation
+19,Avoid Fake Token Compression,partial,tokens/results.json,Expand coverage
+20,Tokenizer-Aware Language Design,partial,tokens/results.json,Expand coverage
+21,Compact Language Dialect,partial,tokens/results.json,Expand coverage
+22,Powerful Semantic Defaults,unverified in this checkpoint,,Audit against existing implementation
+23,Context-Aware AI Command Model,unverified in this checkpoint,,Audit against existing implementation
+24,Constrained AI Generation,unverified in this checkpoint,,Audit against existing implementation
+25,AI Context Compression,unverified in this checkpoint,,Audit against existing implementation
+26,Incremental AI Editing,unverified in this checkpoint,,Audit against existing implementation
+27,AI Token Benchmark Suite,partial,tokens/results.json,Expand coverage
+28,Fair Token Benchmark Methodology,partial,tokens/results.json,Expand coverage
+29,End-to-End AI Token Measurement,unverified in this checkpoint,,Audit against existing implementation
+30,Token Efficiency Acceptance,partial,tokens/results.json,Expand coverage
+31,Expand Built-In Language Capabilities,unverified in this checkpoint,,Audit against existing implementation
+32,Built-In Command Design,unverified in this checkpoint,,Audit against existing implementation
+33,Zero-Boilerplate Application Initialization,unverified in this checkpoint,,Audit against existing implementation
+34,Built-In Reactive State,unverified in this checkpoint,,Audit against existing implementation
+35,Built-In UI Components,unverified in this checkpoint,,Audit against existing implementation
+36,Advanced Built-In Layout,unverified in this checkpoint,,Audit against existing implementation
+37,Built-In Visual Styling,unverified in this checkpoint,,Audit against existing implementation
+38,Built-In Animation,unverified in this checkpoint,,Audit against existing implementation
+39,Built-In Audio and Multimedia,unverified in this checkpoint,,Audit against existing implementation
+40,Built-In Networking,unverified in this checkpoint,,Audit against existing implementation
+41,Built-In Storage and Data,unverified in this checkpoint,,Audit against existing implementation
+42,Built-In Error Handling,unverified in this checkpoint,,Audit against existing implementation
+43,Built-In Systems Capabilities,unverified in this checkpoint,,Audit against existing implementation
+44,Modular Standard Library,unverified in this checkpoint,,Audit against existing implementation
+45,No Application Templates as a Substitute,unverified in this checkpoint,,Audit against existing implementation
+46,Android as a First-Class Default Target,unverified in this checkpoint,,Audit against existing implementation
+47,Standard Android Build Workflow,partial,android/verify_cli.py,Expand coverage
+48,Automatic Android Toolchain Management,unverified in this checkpoint,,Audit against existing implementation
+49,Native Android Compilation,unverified in this checkpoint,,Audit against existing implementation
+50,Android Package Generation,unverified in this checkpoint,,Audit against existing implementation
+51,Android Application Lifecycle,unverified in this checkpoint,,Audit against existing implementation
+52,Android Native UI,unverified in this checkpoint,,Audit against existing implementation
+53,Android Touch and Gestures,unverified in this checkpoint,,Audit against existing implementation
+54,Android Text Input,unverified in this checkpoint,,Audit against existing implementation
+55,Android Responsive Design,unverified in this checkpoint,,Audit against existing implementation
+56,Android Navigation,unverified in this checkpoint,,Audit against existing implementation
+57,Android Storage,unverified in this checkpoint,,Audit against existing implementation
+58,Android Audio,unverified in this checkpoint,,Audit against existing implementation
+59,Android Performance,unverified in this checkpoint,,Audit against existing implementation
+60,Android Physical Device Verification,unverified in this checkpoint,,Audit against existing implementation
+61,Linux First-Class Native Support,unverified in this checkpoint,,Audit against existing implementation
+62,Linux Native Compiler Support,unverified in this checkpoint,,Audit against existing implementation
+63,Linux Wayland Support,unverified in this checkpoint,,Audit against existing implementation
+64,Linux X11 Support,unverified in this checkpoint,,Audit against existing implementation
+65,Linux Surface Parity,unverified in this checkpoint,,Audit against existing implementation
+66,Shared Cross-Platform UI Engine,unverified in this checkpoint,,Audit against existing implementation
+67,Windows-to-Linux Visual Preservation,unverified in this checkpoint,,Audit against existing implementation
+68,Deterministic Cross-Platform Rendering,unverified in this checkpoint,,Audit against existing implementation
+69,Linux Pixel-Level Comparison,unverified in this checkpoint,,Audit against existing implementation
+70,Linux GPU Rendering,unverified in this checkpoint,,Audit against existing implementation
+71,Linux Audio,unverified in this checkpoint,,Audit against existing implementation
+72,Linux Desktop Integration,unverified in this checkpoint,,Audit against existing implementation
+73,Linux Packaging,unverified in this checkpoint,,Audit against existing implementation
+74,Professional Debugging — Critical Objective,partial,verify_debug.py,Expand coverage
+75,Native Debug Information,unverified in this checkpoint,,Audit against existing implementation
+76,Debug Mapping Across Representations,partial,verify_debug.py,Expand coverage
+77,Core Debugger Capabilities,partial,verify_debug.py,Expand coverage
+78,Optimized Build Debugging,unverified in this checkpoint,,Audit against existing implementation
+79,Debug Adapter Protocol,unverified in this checkpoint,,Audit against existing implementation
+80,Android Debugging,unverified in this checkpoint,,Audit against existing implementation
+81,Linux Debugging,unverified in this checkpoint,,Audit against existing implementation
+82,UI Debugging,unverified in this checkpoint,,Audit against existing implementation
+83,Reactive State Debugging,unverified in this checkpoint,,Audit against existing implementation
+84,Memory Debugging,unverified in this checkpoint,,Audit against existing implementation
+85,Performance Debugging,unverified in this checkpoint,,Audit against existing implementation
+86,Crash Diagnostics,unverified in this checkpoint,,Audit against existing implementation
+87,Intelligent Compiler Diagnostics,unverified in this checkpoint,,Audit against existing implementation
+88,Automatic Safe Fixes,unverified in this checkpoint,,Audit against existing implementation
+89,AI Debugging Integration,unverified in this checkpoint,,Audit against existing implementation
+90,Advanced CLI,unverified in this checkpoint,,Audit against existing implementation
+91,Automatic Target Configuration,unverified in this checkpoint,,Audit against existing implementation
+92,Universal Build Command,unverified in this checkpoint,,Audit against existing implementation
+93,Compiler Optimization,unverified in this checkpoint,,Audit against existing implementation
+94,Compact Runtime,unverified in this checkpoint,,Audit against existing implementation
+95,Binary Size Engineering,unverified in this checkpoint,,Audit against existing implementation
+96,Memory Safety Engineering,unverified in this checkpoint,,Audit against existing implementation
+97,Compiler Performance,unverified in this checkpoint,,Audit against existing implementation
+98,Studio Language Server,unverified in this checkpoint,,Audit against existing implementation
+99,Studio Debugger Integration,unverified in this checkpoint,,Audit against existing implementation
+100,Studio Extension Architecture,unverified in this checkpoint,,Audit against existing implementation
+101,Studio Cross-Platform Development,unverified in this checkpoint,,Audit against existing implementation
+102,Studio Token Efficiency Tools,unverified in this checkpoint,,Audit against existing implementation
+103,Studio Compact Mode,unverified in this checkpoint,,Audit against existing implementation
+104,VAY Perfect AI Skill,unverified in this checkpoint,,Audit against existing implementation
+105,AI Capability Discovery,unverified in this checkpoint,,Audit against existing implementation
+106,Preserve Existing Studio AI Tools,unverified in this checkpoint,,Audit against existing implementation
+107,VayFy as Cross-Platform Validation,unverified in this checkpoint,,Audit against existing implementation
+108,Large Music Library Testing,unverified in this checkpoint,,Audit against existing implementation
+109,Windows Compatibility,unverified in this checkpoint,,Audit against existing implementation
+110,Cross-Platform UI Regression Laboratory,unverified in this checkpoint,,Audit against existing implementation
+111,Rendering Defect Elimination,unverified in this checkpoint,,Audit against existing implementation
+112,Accessibility,unverified in this checkpoint,,Audit against existing implementation
+113,Cross-Representation Testing,partial,verify_codec.py,Expand coverage
+114,Differential Testing,unverified in this checkpoint,,Audit against existing implementation
+115,AI Generation Quality Testing,unverified in this checkpoint,,Audit against existing implementation
+116,Security Verification,unverified in this checkpoint,,Audit against existing implementation
+117,Mandatory Capability Matrix,unverified in this checkpoint,,Audit against existing implementation
+118,Mandatory Acceptance Gates,unverified in this checkpoint,,Audit against existing implementation
+119,Implementation Order,unverified in this checkpoint,,Audit against existing implementation
+120,GitHub Publication,unverified in this checkpoint,,Audit against existing implementation
+121,Final Deliverables,unverified in this checkpoint,,Audit against existing implementation
+122,Final Non-Negotiable Restrictions,unverified in this checkpoint,,Audit against existing implementation
+123,Final Directive,unverified in this checkpoint,,Audit against existing implementation
+124,Binding Engineering Priorities,unverified in this checkpoint,,Audit against existing implementation
+125,Quantified Engineering Targets,unverified in this checkpoint,,Audit against existing implementation
+126,Radical Semantic Density,unverified in this checkpoint,,Audit against existing implementation
+127,Hypercompact General-Purpose Capabilities,partial,tokens/results.json,Expand coverage
+128,Compiler Architecture and Compilation Latency,unverified in this checkpoint,,Audit against existing implementation
+129,Native Execution Optimization,unverified in this checkpoint,,Audit against existing implementation
+130,Runtime and Standard Library Specialization,unverified in this checkpoint,,Audit against existing implementation
+131,Extreme Binary Size Engineering,unverified in this checkpoint,,Audit against existing implementation
+132,Extreme Memory Engineering,unverified in this checkpoint,,Audit against existing implementation
+133,VayFy Memory and Responsiveness Gates,unverified in this checkpoint,,Audit against existing implementation
+134,Surface Rendering Performance Without Visual Regression,unverified in this checkpoint,,Audit against existing implementation
+135,"Native I/O, Audio, Networking and Concurrency",unverified in this checkpoint,,Audit against existing implementation
+136,Optimization Profiles,unverified in this checkpoint,,Audit against existing implementation
+137,Studio Performance and Professional Workspace,unverified in this checkpoint,,Audit against existing implementation
+138,Reproducible Performance Laboratory,partial,checkpoint/bench.json,Expand coverage
+139,Continuous Optimization and Regression Gates,partial,checkpoint/bench.json,Expand coverage
+140,Final Cleanup and Separate Publication,unverified in this checkpoint,,Audit against existing implementation
+141,Final Execution Order and Acceptance,unverified in this checkpoint,,Audit against existing implementation

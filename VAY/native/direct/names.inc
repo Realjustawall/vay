@@ -49,3 +49,22 @@ void binding(const S& op){
   row(Kind::CALC,label,out,a,b,int(operation));
  }
 }
+
+// A standalone two-input form. Expand once, preserving ordinary event IDs.
+void formula(){
+ require(count==1,"Form must be the first instruction");
+ S result=identifier();expect('=');
+ S lhs=identifier();skip();
+ auto op=S("+-*/").find(src[pos]);
+ require(op!=S::npos,"Expected arithmetic operator");++pos;
+ S rhs=identifier();
+ require(lhs!=rhs&&result!=lhs&&result!=rhs,"Form requires three distinct names");
+ for(auto& name:{lhs,rhs,result}){
+  names.emplace(name,regs);
+  initial.push_back(0);
+  if(regs<2)row(Kind::INPUT,name,regs);
+  ++regs;
+ }
+ row(Kind::CALC,"Calculate",2,0,1,int(op));
+ row(Kind::OUTPUT,result,2);
+}

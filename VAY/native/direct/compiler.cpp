@@ -98,6 +98,7 @@ struct Compiler {
    else if(op=="Canvas"&&visual&&count==2){cw=val(100,4096);ch=arg(100,4096);canvasMode=true;}
    else if(op=="Cn"){require(count==1,"Cn must start scene");visual=true;} else if(op=="A"&&count==1){str();visual=true;}
    else if(visual||op=="Th"||op=="Kit"){require(!regs&&program.empty(),"Unexpected scene");visual=true;visualOp(op);}
+   else if(op=="Form")formula();
    else if(op=="Let"||op=="Input"||op=="Show"||op=="On")binding(op);
    else if(op=="T"||op=="Tx")row(op=="T"?Kind::TITLE:Kind::TEXT,str());
    else if(op=="El"){
@@ -154,11 +155,19 @@ static S json(const S& value){
  }
  return out+"\"";
 }
+#include "codec.inc"
+#include "debug.inc"
+#include "android.inc"
 int wmain(int argc,wchar_t** argv){
  Compiler c;
  bool report=argc==3&&!wcscmp(argv[1],L"diagnose");
  const char* phase="input";
  try {
+  if(argc>=2&&!wcscmp(argv[1],L"android"))return androidCommand(argc,argv);
+  if(argc==2&&!wcscmp(argv[1],L"vocabulary")){codec::vocabulary();return 0;}
+  bool pack=argc==4&&!wcscmp(argv[1],L"pack");
+  bool unpack=argc==4&&!wcscmp(argv[1],L"unpack");
+  bool convert=pack||unpack||(argc==4&&!wcscmp(argv[1],L"tokens"));
   if((argc==2||argc==3)&&!wcscmp(argv[1],L"pixel-copy")){
    WCHAR module[MAX_PATH];GetModuleFileNameW(NULL,module,MAX_PATH);
    wstring script=wstring(module).substr(0,wstring(module).find_last_of(L"\\/")+1)+L"pixel.py";
@@ -168,15 +177,20 @@ int wmain(int argc,wchar_t** argv){
    require(rc==0,"Pixel Copy failed. Install Python 3 with Pillow and Tk.");return 0;
   }
   if(argc==3&&!wcscmp(argv[1],L"inspect")){inspect(argv[2]);return 0;}
-  bool native=argc>=2&&!wcscmp(argv[1],L"build-native");
-  if(native)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-gtk-x64|linux-x86|linux-x64|linux-arm64|android-jni-source|android-arm64-abi-probe");
+  bool debug=argc==4&&!wcscmp(argv[1],L"build-debug");
+  bool native=debug||argc>=2&&!wcscmp(argv[1],L"build-native");
+  if(native&&!debug)require(argc==5,"Usage: vay build-native input.vay output windows-x64|linux-gtk-x64|linux-x86|linux-x64|linux-arm64|android-jni-source|android-arm64-abi-probe");
   bool analyze=argc==3&&!wcscmp(argv[1],L"analyze");
   bool check=analyze||report||(argc==3&&!wcscmp(argv[1],L"check"));
   bool ref=argc==4&&!wcscmp(argv[1],L"build-c");
-  require(native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose|analyze file.vay | vay build|build-c file.vay output.exe");
+  require(convert||native||check||ref||(argc==4&&!wcscmp(argv[1],L"build")),"Usage: vay check|diagnose|analyze file.vay | vay build|build-c file.vay output.exe");
   FILE* file=_wfopen(argv[2],L"rb");require(file,"Cannot read source");
-  fseek(file,0,SEEK_END);long size=ftell(file);rewind(file);if(size<=0||size>4194304){fclose(file);throw runtime_error("Invalid source size");}c.src.resize(size);size_t len=fread(&c.src[0],1,c.src.size(),file);bool bad=ferror(file);fclose(file);
-  require(!bad&&len==size_t(size),"Source too large or unreadable");c.src.resize(len);phase="parse";c.parse();phase="ir";c.finalize();phase="asset";c.attach(argv[2],L"");
+  fseek(file,0,SEEK_END);long size=ftell(file);rewind(file);if(size<=0||size>(codec::suffix(argv[2],L".vnt")?16777248:codec::suffix(argv[2],L".vnb")?4194316:4194304)){fclose(file);throw runtime_error("Invalid source size");}c.src.resize(size);size_t len=fread(&c.src[0],1,c.src.size(),file);bool bad=ferror(file);fclose(file);
+  require(!bad&&len==size_t(size),"Source too large or unreadable");c.src.resize(len);
+  bool encoded=codec::decode(c.src,argv[2]);
+  require(!unpack||encoded,"Expected .vnt or .vnb input");
+  phase="parse";c.parse();phase="ir";c.finalize();
+  if(convert){phase="output";codec::publish(c.src,argv[3],pack,unpack);return 0;}
   if(analyze){
    verifyForm(c);
    printf("{\"schema\":1,\"family\":\"form\",\"slots\":[");
@@ -197,10 +211,11 @@ int wmain(int argc,wchar_t** argv){
    }
    puts("]}");return 0;
   }
+  phase="asset";c.attach(argv[2],L"");
   if(native){
    phase="native";
-   fprintf(stderr,"backend=native experimental target=%ls fallback=disabled\n",argv[4]);
-   if(wcscmp(argv[4],L"windows-x64")){crossModule(c,argv[4],argv[3]);return 0;}
+   fprintf(stderr,"backend=native experimental target=%ls fallback=disabled\n",debug?L"windows-debug":argv[4]);
+   if(!debug&&wcscmp(argv[4],L"windows-x64")){crossModule(c,argv[4],argv[3]);return 0;}
    require(sizeof(void*)==8,"Use an x64 compiler for windows-x64");
    verifyForm(c);
   }
@@ -214,16 +229,16 @@ int wmain(int argc,wchar_t** argv){
    *base=0;
    Temp source(temp),obj(temp),stage(full);
    bool direct=!native&&sizeof(void*)==8&&!ref&&!c.visual&&!c.workers;
-   auto code=native?formData(c,true):c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
+   auto code=debug?debugModule(c):native?formData(c,true):c.workers?"#define NETWORK "+to_string(c.network)+"\n#define WORKERS "+to_string(c.workers)+"\n"+reduceCode:direct?c.assembly():c.emit();
    source.write(code.data(),code.size());
    auto quote=[](wstring path){return L"\""+path+L"\"";};
    wstring in=quote(source.name),out=quote(stage.name);
-   if(native)obj.write(eventObject,sizeof eventObject);
+   if(native&&!debug)obj.write(eventObject,sizeof eventObject);
    else if(direct&&c.staticText())obj.write(textObject,sizeof textObject);
    else if(direct)obj.write(runtimeObject,sizeof runtimeObject);
    WCHAR location[MAX_PATH]={};GetModuleFileNameW(NULL,location,MAX_PATH);
    wstring lib=wstring(location).substr(0,wstring(location).find_last_of(L"\\/")+1)+L"libwebpdecoder.a";
-   auto status=native?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0);
+   auto status=debug?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-O0",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):native?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0);
    require(status==0,"GCC build failed");c.attach(argv[2],stage.name);inspect(stage.name);
    require(MoveFileW(stage.name,dest.c_str()),"Cannot publish executable");
   }

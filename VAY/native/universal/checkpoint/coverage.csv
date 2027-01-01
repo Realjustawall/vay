@@ -1,0 +1,4 @@
+id,feature,text,compact,binary,token_model,native,C,direct_binary,windows,linux,android,studio,debug,evidence,benchmark,limitations,status,next
+1,numeric form,Input Let On Show,Form,VNB1,VNT1,direct frontend,event C via GCC,no,Windows x64,Linux x64 ABI,APK build,MCP,console,verify_debug.py,tokens/results.json,two operands,partial,device test
+2,lossless source,UTF8,same grammar,VNB1,VNT1,direct frontend,downstream,no,Windows x64,form module,form APK,inline text only,decoded offsets,verify_codec.py,checkpoint/codec.json,no legacy vayb migration,partial,unsupported programs
+3,debug events,form,Form,VNB1,VNT1,debug host,compiled C,no,Windows x64,untested,untested,analysis only,event snapshots,verify_debug.py,none,no DAP,partial,breakpoints

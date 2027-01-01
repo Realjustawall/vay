@@ -68,3 +68,5 @@ windows.json records diagnostic equality for 30 direct frontend inputs. 14 alrea
 
 Next, isolate generated form logic from the Windows host and link it to a prebuilt versioned runtime object. Preserve row IDs across optimization. Repeat the eight differential traces and measure warm and cold builds separately. Audit the 14 frontend rejections against their original toolchains. Verify Linux and Android on real hosts before promotion. Keep Studio, Surface and VayFy on the stable backend pending interactive, rendering, data and performance gates.
 
+
+See the [native Form checkpoint](checkpoint/README.md) for VNT1, VNB1, event debugging, Android CLI and benchmark evidence.

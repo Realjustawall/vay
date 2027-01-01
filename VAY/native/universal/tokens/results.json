@@ -1,0 +1,290 @@
+{
+  "compiler_sha256": "86ca58c9142450667cd347a1483d12bb26430f1f48004c047094dd531d2c5576",
+  "python": "3.14.0",
+  "tiktoken": "0.12.0",
+  "host": [
+    "Windows",
+    "AMD64"
+  ],
+  "toolchains": {
+    "gcc": "16.1.0",
+    "g++": "16.1.0"
+  },
+  "target": "android-jni-source executed as host C",
+  "corpus": [
+    {
+      "task": "total",
+      "requirement": "Compute total = price * quantity with double precision for integer operands from 0 to 100. Exclude zero divisors.",
+      "source": {
+        "VAY": "@A.Form{total=price*quantity}\n",
+        "VAY named": "@A.\nInput{price=0}\nInput{quantity=0}\nLet{total=0}\nOn{\"Calculate\",total=price * quantity}\n",
+        "C": "double total(double price, double quantity) {\n    return price * quantity;\n}\n",
+        "C++": "double total(double price, double quantity) {\n    return price * quantity;\n}\n",
+        "Python": "def total(price, quantity):\n    return price * quantity\n"
+      },
+      "passing_vectors_per_language": 100
+    },
+    {
+      "task": "balance",
+      "requirement": "Compute balance = credit - debit with double precision for integer operands from 0 to 100. Exclude zero divisors.",
+      "source": {
+        "VAY": "@A.Form{balance=credit-debit}\n",
+        "VAY named": "@A.\nInput{credit=0}\nInput{debit=0}\nLet{balance=0}\nOn{\"Calculate\",balance=credit - debit}\n",
+        "C": "double balance(double credit, double debit) {\n    return credit - debit;\n}\n",
+        "C++": "double balance(double credit, double debit) {\n    return credit - debit;\n}\n",
+        "Python": "def balance(credit, debit):\n    return credit - debit\n"
+      },
+      "passing_vectors_per_language": 100
+    },
+    {
+      "task": "sum",
+      "requirement": "Compute sum = left + right with double precision for integer operands from 0 to 100. Exclude zero divisors.",
+      "source": {
+        "VAY": "@A.Form{sum=left+right}\n",
+        "VAY named": "@A.\nInput{left=0}\nInput{right=0}\nLet{sum=0}\nOn{\"Calculate\",sum=left + right}\n",
+        "C": "double sum(double left, double right) {\n    return left + right;\n}\n",
+        "C++": "double sum(double left, double right) {\n    return left + right;\n}\n",
+        "Python": "def sum(left, right):\n    return left + right\n"
+      },
+      "passing_vectors_per_language": 100
+    },
+    {
+      "task": "speed",
+      "requirement": "Compute speed = distance / time with double precision for integer operands from 0 to 100. Exclude zero divisors.",
+      "source": {
+        "VAY": "@A.Form{speed=distance/time}\n",
+        "VAY named": "@A.\nInput{distance=0}\nInput{time=0}\nLet{speed=0}\nOn{\"Calculate\",speed=distance / time}\n",
+        "C": "double speed(double distance, double time) {\n    return distance / time;\n}\n",
+        "C++": "double speed(double distance, double time) {\n    return distance / time;\n}\n",
+        "Python": "def speed(distance, time):\n    return distance / time\n"
+      },
+      "passing_vectors_per_language": 90
+    }
+  ],
+  "results": {
+    "cl100k_base": {
+      "tasks": [
+        {
+          "task": "total",
+          "source_tokens": {
+            "VAY": 10,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 12
+          },
+          "requirement_tokens": 24,
+          "reduction_pct": {
+            "VAY named": 67.742,
+            "C": 37.5,
+            "C++": 37.5,
+            "Python": 16.667
+          }
+        },
+        {
+          "task": "balance",
+          "source_tokens": {
+            "VAY": 10,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 13
+          },
+          "requirement_tokens": 24,
+          "reduction_pct": {
+            "VAY named": 67.742,
+            "C": 37.5,
+            "C++": 37.5,
+            "Python": 23.077
+          }
+        },
+        {
+          "task": "sum",
+          "source_tokens": {
+            "VAY": 10,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 12
+          },
+          "requirement_tokens": 24,
+          "reduction_pct": {
+            "VAY named": 67.742,
+            "C": 37.5,
+            "C++": 37.5,
+            "Python": 16.667
+          }
+        },
+        {
+          "task": "speed",
+          "source_tokens": {
+            "VAY": 9,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 12
+          },
+          "requirement_tokens": 24,
+          "reduction_pct": {
+            "VAY named": 70.968,
+            "C": 43.75,
+            "C++": 43.75,
+            "Python": 25.0
+          }
+        }
+      ],
+      "total_source_tokens": {
+        "VAY": 39,
+        "VAY named": 124,
+        "C": 64,
+        "C++": 64,
+        "Python": 49
+      },
+      "reduction_pct": {
+        "VAY named": {
+          "aggregate": 68.548,
+          "median": 67.742,
+          "best": 70.968,
+          "worst": 67.742
+        },
+        "C": {
+          "aggregate": 39.062,
+          "median": 37.5,
+          "best": 43.75,
+          "worst": 37.5
+        },
+        "C++": {
+          "aggregate": 39.062,
+          "median": 37.5,
+          "best": 43.75,
+          "worst": 37.5
+        },
+        "Python": {
+          "aggregate": 20.408,
+          "median": 19.872,
+          "best": 25.0,
+          "worst": 16.667
+        }
+      }
+    },
+    "o200k_base": {
+      "tasks": [
+        {
+          "task": "total",
+          "source_tokens": {
+            "VAY": 10,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 12
+          },
+          "requirement_tokens": 25,
+          "reduction_pct": {
+            "VAY named": 67.742,
+            "C": 37.5,
+            "C++": 37.5,
+            "Python": 16.667
+          }
+        },
+        {
+          "task": "balance",
+          "source_tokens": {
+            "VAY": 10,
+            "VAY named": 32,
+            "C": 16,
+            "C++": 16,
+            "Python": 13
+          },
+          "requirement_tokens": 25,
+          "reduction_pct": {
+            "VAY named": 68.75,
+            "C": 37.5,
+            "C++": 37.5,
+            "Python": 23.077
+          }
+        },
+        {
+          "task": "sum",
+          "source_tokens": {
+            "VAY": 10,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 12
+          },
+          "requirement_tokens": 25,
+          "reduction_pct": {
+            "VAY named": 67.742,
+            "C": 37.5,
+            "C++": 37.5,
+            "Python": 16.667
+          }
+        },
+        {
+          "task": "speed",
+          "source_tokens": {
+            "VAY": 9,
+            "VAY named": 31,
+            "C": 16,
+            "C++": 16,
+            "Python": 12
+          },
+          "requirement_tokens": 25,
+          "reduction_pct": {
+            "VAY named": 70.968,
+            "C": 43.75,
+            "C++": 43.75,
+            "Python": 25.0
+          }
+        }
+      ],
+      "total_source_tokens": {
+        "VAY": 39,
+        "VAY named": 125,
+        "C": 64,
+        "C++": 64,
+        "Python": 49
+      },
+      "reduction_pct": {
+        "VAY named": {
+          "aggregate": 68.8,
+          "median": 68.24600000000001,
+          "best": 70.968,
+          "worst": 67.742
+        },
+        "C": {
+          "aggregate": 39.062,
+          "median": 37.5,
+          "best": 43.75,
+          "worst": 37.5
+        },
+        "C++": {
+          "aggregate": 39.062,
+          "median": 37.5,
+          "best": 43.75,
+          "worst": 37.5
+        },
+        "Python": {
+          "aggregate": 20.408,
+          "median": 19.872,
+          "best": 25.0,
+          "worst": 16.667
+        }
+      }
+    }
+  },
+  "unmeasured": {
+    "model_generated_source": null,
+    "api_docs": null,
+    "initial_prompt": null,
+    "retrieved_context": null,
+    "tools": null,
+    "diagnostics": null,
+    "corrections": null,
+    "regeneration": null,
+    "completion": null,
+    "generation_success": null,
+    "correction_attempts": null,
+    "visual_parity": null
+  }
+}
