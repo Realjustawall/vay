@@ -146,6 +146,7 @@ struct Temp {
   require(!err&&size==n,"Write failed");
  }
 };
+#include "compute.inc"
 #include "universal.inc"
 static S json(const S& value){
  S out="\"";
@@ -162,16 +163,17 @@ static S json(const S& value){
 #include "android.inc"
 // Optional package beside the compiler. Only the native training executable is launched.
 static int torchCommand(int argc,wchar_t** argv){
- require((argc==9&&!wcscmp(argv[2],L"train"))||(argc==6&&!wcscmp(argv[2],L"predict")),
-         "Usage: vay torch train DATA MODEL CLASSES BATCH EPOCHS RATE | vay torch predict DATA MODEL LABELS");
+ require(argc>=3,
+         "Usage: vay torch train DATA MODEL CLASSES BATCH EPOCHS RATE | vay torch predict DATA MODEL LABELS | vay torch text DATA MODEL WIDTH LAYERS CONTEXT STEPS BATCH | vay retorch MODEL PROMPT LENGTH");
  wchar_t path[32768];
  DWORD n=GetModuleFileNameW(nullptr,path,32768);
  require(n&&n<32768,"Cannot locate VAY");
  wstring exe(path);
  exe.resize(exe.find_last_of(L"\\/")+1);
- exe+=L"vaytorch.exe";
- vector<wstring> args={L"vaytorch.exe"};
- for(int i=2;i<argc;i++){
+ bool textMode=!wcscmp(argv[1],L"torch")&&!wcscmp(argv[2],L"text");
+ exe+=textMode?L"train-text.exe":!wcscmp(argv[1],L"retorch")?L"vayretorch.exe":L"vaytorch.exe";
+ vector<wstring> args={L"vay.exe"};
+ for(int i=textMode?3:2;i<argc;i++){
   wstring arg(argv[i]);
   require(!arg.empty()&&arg.find_first_of(L"\"\r\n")==wstring::npos&&arg.back()!=L'\\',"Invalid argument");
   args.push_back(L"\""+arg+L"\"");
@@ -180,7 +182,7 @@ static int torchCommand(int argc,wchar_t** argv){
  for(auto& arg:args)raw.push_back(arg.c_str());
  raw.push_back(nullptr);
  auto status=_wspawnv(_P_WAIT,exe.c_str(),raw.data());
- require(status!=-1,"Install vaytorch.exe beside vay.exe");
+ require(status!=-1,"Build the Compute modules beside vay.exe");
  return int(status);
 }
 int wmain(int argc,wchar_t** argv){
@@ -188,7 +190,8 @@ int wmain(int argc,wchar_t** argv){
  bool report=argc==3&&!wcscmp(argv[1],L"diagnose");
  const char* phase="input";
  try {
-  if(argc>=2&&!wcscmp(argv[1],L"torch"))return torchCommand(argc,argv);
+  if(argc==4&&!wcscmp(argv[1],L"compute"))return compute::build(argv[2],argv[3]);
+  if(argc>=2&&(!wcscmp(argv[1],L"torch")||!wcscmp(argv[1],L"retorch")))return torchCommand(argc,argv);
   if(argc>=2&&!wcscmp(argv[1],L"android"))return androidCommand(argc,argv);
   if(argc==3&&!wcscmp(argv[1],L"plan-memory"))return arena::plan(argv[2]);
   if(argc==2&&!wcscmp(argv[1],L"vocabulary")){codec::vocabulary();return 0;}

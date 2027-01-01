@@ -39,5 +39,7 @@ gcc -std=c11 -Oz -flto -s -mwindows -I "$PSScriptRoot" -DVAY_IMAGE "$dir/runtime
 if($LASTEXITCODE){throw 'PE host failed'}
 $object=[IO.File]::ReadAllBytes("$dir/host.exe")
 [IO.File]::AppendAllText("$dir/runtime.h", 'static const unsigned char imageHost[]={'+($object -join ',')+'};')
+$compute=Get-Content -Raw "$PSScriptRoot/compute_runtime.h"
+Add-Content "$dir/templates.h" ('static const char computeRuntime[]=R"VAY('+$compute+')VAY";')
 g++ -I $dir -std=c++17 -Os -s -static -municode "$PSScriptRoot/compiler.cpp" -o "$env:TEMP/vay.exe"
 if($LASTEXITCODE){throw 'Compilation failed'}

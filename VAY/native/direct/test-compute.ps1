@@ -1,0 +1,32 @@
+param([Parameter(Mandatory)][string]$Tool)
+$ErrorActionPreference='Stop'
+$out=Join-Path $env:TEMP ('compute-'+[guid]::NewGuid())
+New-Item -ItemType Directory $out | Out-Null
+function Invoke-CheckedVay {
+    & $Tool @args
+    if($LASTEXITCODE){throw "VAY failed: $args"}
+}
+[IO.File]::WriteAllText("$out/corpus",('abcde'*500))
+foreach($run in 1,2){
+    $loss=@(Invoke-CheckedVay torch text "$out/corpus" "$out/$run.vlm" 40 2 16 20 4)
+    if($loss.Count -ne 20 -or !([double]$loss[-1] -lt [double]$loss[0])){throw 'Loss did not fall'}
+}
+if((Get-FileHash "$out/1.vlm").Hash -ne (Get-FileHash "$out/2.vlm").Hash){throw 'Seed mismatch'}
+$result=Invoke-CheckedVay retorch "$out/1.vlm" abc 24
+if($result.Length -ne 24){throw 'Context rollover failed'}
+& $Tool torch text "$out/corpus" "$out/bad.vlm" 13 1 8 1 1
+if(!$LASTEXITCODE){throw 'Invalid head width accepted'}
+& $Tool retorch "$out/corpus" abc 1
+if(!$LASTEXITCODE){throw 'Invalid model accepted'}
+$writer=[IO.BinaryWriter]::new([IO.File]::Create("$out/train"))
+try {
+    $writer.Write(4)
+    $writer.Write(1)
+    foreach($x in -1,-2,1,2){$writer.Write([single]$x)}
+    foreach($y in 0,0,1,1){$writer.Write($y)}
+} finally { $writer.Dispose() }
+[IO.File]::WriteAllBytes("$out/test",[IO.File]::ReadAllBytes("$out/train")[0..23])
+Invoke-CheckedVay torch train "$out/train" "$out/model" 2 3 5 0.1
+Invoke-CheckedVay torch predict "$out/test" "$out/model" "$out/labels"
+if([BitConverter]::ToString([IO.File]::ReadAllBytes("$out/labels")) -ne '00-00-00-00-00-00-00-00-01-00-00-00-01-00-00-00'){throw 'Wrong labels'}
+"Compute passed in $out"
