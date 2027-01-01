@@ -19,6 +19,8 @@ static S escaped(const S& text){
  for(unsigned char c:text){char b[6];sprintf(b,"\\%03o",c);out+=b;}
  return out+"\"";
 }
+#include "records.inc"
+#include "board.inc"
 #include "pe.inc"
 struct Compiler {
  int workers=0;
@@ -76,10 +78,12 @@ struct Compiler {
  #include "analytics.inc"
  #include "visual.inc"
  #include "canvas.inc"
+ #include "workspace.inc"
  void parse(){
   require(src.find('\0')==S::npos&&MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,src.data(),src.size(),nullptr,0)>0,"Invalid UTF-8 source");
   if(src.substr(0,3)=="\xef\xbb\xbf")pos=3;
   expect('@');expect('A');expect('.');
+  if(needsWorkspace()){workspaceParse();return;}
   for(;;){
    skip();if(pos==src.size())break;
    require(++count<=(canvasMode?1024:256),"Instruction limit exceeded");
@@ -141,11 +145,12 @@ struct Compiler {
   require(!nesting&&(!canvasMode||!layers.empty()),"Invalid canvas");require(stack.size()==1,"Unclosed group");require(count>0,"Empty program");
  }
  S emit(){
+  if(workspace){S out=workspaceRuntime;out.replace(out.find("/*instructions*/"),16,instructions);return out;}
   if(taskView)return taskRuntime;
   if(surface)return surfaceCode();
   if(analytics){S out=analyticsRuntime;out.replace(out.find("/*parts*/"),9,parts);return out;}
   if(canvasMode)return canvasSource();
-  if(visual){S out=scene;if(folders){out.replace(out.find("/*folder*/"),10,folderCode);out="#define FOLDERS 1\n"+out;}out.replace(out.find("/*widgets*/"),11,widgets?widgetCode:"");if(widgets)out="#define WIDGETS 1\n"+out;out.replace(out.find("/*frames*/"),10,frames);out.replace(out.find("/*nodes*/"),9,nodes);out.replace(out.find("/*rules*/"),9,rules);return out;}
+  if(visual){S out=scene;out.replace(out.find("/*choices*/"),11,stateInit);out.replace(out.find("/*bindings*/"),12,bindings);if(folders){out.replace(out.find("/*folder*/"),10,folderCode);out="#define FOLDERS 1\n"+out;}out.replace(out.find("/*widgets*/"),11,widgets?widgetCode:"");if(widgets)out="#define WIDGETS 1\n"+out;out.replace(out.find("/*frames*/"),10,frames);out.replace(out.find("/*nodes*/"),9,nodes);out.replace(out.find("/*rules*/"),9,rules);return out;}
   return reference();
  }
 };
@@ -172,6 +177,7 @@ static S json(const S& value){
  return out+"\"";
 }
 #include "codec.inc"
+#include "compat_cli.inc"
 #include "debug.inc"
 #include "image.inc"
 #include "planner.inc"
@@ -179,7 +185,7 @@ static S json(const S& value){
 // Optional package beside the compiler. Only the native training executable is launched.
 static int torchCommand(int argc,wchar_t** argv){
  require(argc>=3,
-         "Usage: vay torch train DATA MODEL CLASSES BATCH EPOCHS RATE | vay torch predict DATA MODEL LABELS | vay torch text DATA MODEL WIDTH LAYERS CONTEXT STEPS BATCH | vay retorch MODEL PROMPT LENGTH");
+         "Usage: vay torch train DATA MODEL CLASSES BATCH EPOCHS RATE | vay torch predict DATA MODEL LABELS | vay torch text DATA MODEL WIDTH LAYERS CONTEXT STEPS BATCH | vay retorch MODEL PROMPT LENGTH [TEMPERATURE [TOP_K [SEED]]]");
  wchar_t path[32768];
  DWORD n=GetModuleFileNameW(nullptr,path,32768);
  require(n&&n<32768,"Cannot locate VAY");
@@ -205,6 +211,9 @@ int wmain(int argc,wchar_t** argv){
  bool report=argc==3&&!wcscmp(argv[1],L"diagnose");
  const char* phase="input";
  try {
+  if(argc==2&&!wcscmp(argv[1],L"registry")){puts(legacyRegistry);return 0;}
+  if(argc==4&&!wcscmp(argv[1],L"matrix"))return compat::matrix(argv[2],argv[3]);
+  if((argc==2||argc==3)&&!wcscmp(argv[1],L"init"))return compat::init(argc==3?argv[2]:L"app.vay");
   if(argc==4&&!wcscmp(argv[1],L"compute"))return compute::build(argv[2],argv[3]);
   if(argc>=2&&(!wcscmp(argv[1],L"torch")||!wcscmp(argv[1],L"retorch")))return torchCommand(argc,argv);
   if(argc>=2&&!wcscmp(argv[1],L"android"))return androidCommand(argc,argv);
@@ -257,7 +266,7 @@ int wmain(int argc,wchar_t** argv){
    }
    puts("]}");return 0;
   }
-  phase="asset";c.attach(argv[2],L"");
+  phase="asset";c.embed(argv[2],L"");c.attach(argv[2],L"");
   if(rebuild||(native&&!debug&&!wcscmp(argv[4],L"windows-pe-x64"))){image::build(c,argv[2],argv[3],rebuild);return 0;}
   if(native){
    phase="native";
@@ -285,12 +294,12 @@ int wmain(int argc,wchar_t** argv){
    else if(direct)obj.write(runtimeObject,sizeof runtimeObject);
    WCHAR location[MAX_PATH]={};GetModuleFileNameW(NULL,location,MAX_PATH);
    wstring lib=wstring(location).substr(0,wstring(location).find_last_of(L"\\/")+1)+L"libwebpdecoder.a";
-   auto status=debug?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-O0",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):native?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",L"-lole32",L"-luuid",(wchar_t*)0);
-   require(status==0,"GCC build failed");c.attach(argv[2],stage.name);inspect(stage.name);
+   auto status=debug?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-O0",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):native?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.workspace||c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",c.workspace?L"-fexceptions":L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",c.workspace?L"-lmfplay":L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",L"-lole32",L"-luuid",(wchar_t*)0);
+   require(status==0,"GCC build failed");c.attach(argv[2],stage.name);c.embed(argv[2],stage.name);inspect(stage.name);
    require(MoveFileW(stage.name,dest.c_str()),"Cannot publish executable");
   }
   if(report){
-   printf("{\"version\":1,\"ok\":true,\"backend\":\"%s\",\"instructions\":%d,\"registers\":%d,\"rows\":[",c.workers?"reduce-win64":c.surface?"surface-cpp":c.analytics?"analytics-cpp":c.canvasMode?"canvas-cpp":c.taskView?"tasks-win32":c.visual?"scene-c":"win64-asm",c.count,c.regs);
+   printf("{\"version\":1,\"ok\":true,\"backend\":\"%s\",\"instructions\":%d,\"registers\":%d,\"rows\":[",c.workers?"reduce-win64":c.surface?"surface-cpp":c.analytics?"analytics-cpp":c.canvasMode?"canvas-cpp":c.workspace?"workspace-win32":c.taskView?"tasks-win32":c.visual?"scene-c":"win64-asm",c.count,c.regs);
    for(size_t i=0;i<c.program.size();i++)printf("%s%zu",i?",":"",c.program[i].source);
    puts("]}");return 0;
   }

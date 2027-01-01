@@ -62,3 +62,56 @@ unsigned v_checksum(const Buf& a){
  for(size_t i=0;i<a.size()*4;++i)h=(h^reinterpret_cast<const unsigned char*>(a.data())[i])*16777619u;
  return h;
 }
+
+#ifdef VAY_VIEW
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <io.h>
+#include <fcntl.h>
+struct View {
+ const unsigned char *p=nullptr;
+ size_t size=0;
+ explicit View(int index){
+  HANDLE file=CreateFileA(arg(index),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+  if(file==INVALID_HANDLE_VALUE)throw std::runtime_error("Cannot open mapped input");
+  LARGE_INTEGER bytes={};
+  bool ok=GetFileType(file)==FILE_TYPE_DISK&&GetFileSizeEx(file,&bytes)&&bytes.QuadPart>0&&bytes.QuadPart<=2147483644&&!(bytes.QuadPart%4);
+  HANDLE mapping=ok?CreateFileMappingW(file,nullptr,PAGE_READONLY,0,0,nullptr):nullptr;
+  CloseHandle(file);
+  if(!mapping)throw std::runtime_error("Expected a nonempty 4-byte-aligned file below 2 GiB");
+  size=(size_t)bytes.QuadPart;
+  p=(const unsigned char*)MapViewOfFile(mapping,FILE_MAP_READ,0,0,0);
+  CloseHandle(mapping);
+  if(!p)throw std::runtime_error("Cannot map input");
+ }
+ View(const View&)=delete;
+ View& operator=(const View&)=delete;
+ ~View(){UnmapViewOfFile(p);}
+ float at(size_t i)const{
+  v_check(i<size/4);float f;memcpy(&f,p+i*4,4);return f;
+ }
+};
+int v_len(const View& x){return (int)(x.size/4);}
+unsigned v_bits(const View& x,int i){
+ v_check(i>=0&&size_t(i)<x.size/4);unsigned n;memcpy(&n,x.p+size_t(i)*4,4);return n;
+}
+int v_i8(const View& x,int i){
+ v_check(i>=0&&size_t(i)<x.size);
+ int a=x.p[i];return a<128?a:a-256;
+}
+#endif
+int v_line(Buf& data){
+ data.clear();
+ for(;;){
+  int c=getchar();
+  if(c==EOF)return !data.empty();
+  if(c=='\n'){if(!data.empty())return 1;continue;}
+  if(c!='\r'){v_check(data.size()<1048576);data.push_back(c);}
+ }
+}
+bool v_finite(double x){return std::isfinite(x);}
+static std::mt19937 v_generator;
+void v_seed(unsigned n){v_generator.seed(n);}
+double v_uniform(){return std::generate_canonical<double,53>(v_generator);}

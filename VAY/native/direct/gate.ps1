@@ -11,6 +11,8 @@ try {
         if($LASTEXITCODE){throw "Failed to build $module"}
     }
     & "$PSScriptRoot/test-compute.ps1" "$modules/vay.exe"
+    python -B "$PSScriptRoot/../../../compat/test_migration.py" "$env:TEMP/vay.exe"
+    if($LASTEXITCODE){throw 'Compatibility tests failed'}
     & "$PSScriptRoot/check-migration.ps1" "$env:TEMP/vay.exe"
 } finally {
     Pop-Location

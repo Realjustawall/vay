@@ -58,11 +58,14 @@ struct Parser {
    if(take("For")){
     S name=id();need(",");S n=expr();
     out+="for(int "+name+"=0;"+name+"<("+n+");++"+name+")"+block();
+   }else if(take("While")){
+    S test=expr();out+="while("+test+")"+block();
    }else if(take("If")){
     S test=expr();out+="if("+test+")"+block();
     if(take("Else"))out+="else "+block();
    }else{
     if(take("Buf")){S name=id();need(",");out+="Buf "+name+"(::v_size("+expr()+"))";}
+    else if(take("View")){S name=id();need(",");out+="View "+name+"{"+expr()+"}";}
     else if(take("Let")){S name=id();need(",");out+="auto "+name+"="+expr();}
     else if(take("Return"))out+="return "+expr();
     else {
@@ -76,12 +79,14 @@ struct Parser {
  }
  S compile(S source){
   lex(source);need("Compute");
-  S out=computeRuntime;
+  S out=find(tokens.begin(),tokens.end(),"View")==tokens.end()?"":"#define VAY_VIEW 1\n";
+  out+=computeRuntime;
   while(take("Fn")){
    S name=id();need("(");out+="double "+name+"(";
    if(!take(")")){
     do{
      if(take("Buf"))out+="Buf& ";
+     else if(take("View"))out+="const View& ";
      else if(take("Int"))out+="int ";
      else {need("Real");out+="double ";}
      out+=id();if(peek()==",")out+=",";

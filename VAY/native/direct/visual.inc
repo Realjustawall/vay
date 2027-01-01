@@ -1,5 +1,10 @@
  S nodes,rules,frames;
  vector<int> stack{0};
+ map<S,int> states;
+ S stateInit,bindings;
+ static void stateName(const S& s){
+  require(!s.empty()&&s.size()<=32&&s[0]>='a'&&s[0]<='z'&&s.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789-")==S::npos,"Invalid state identifier");
+ }
  int total=0;
  bool visual=false,widgets=false,folders=false;
  void node(S kind,S cls,S title="",S data="",bool group=false){
@@ -59,7 +64,18 @@
   else if(op=="Ic"){number();node("symbol","symbol",next());}
   else if(op=="Dc"){number();node("disclosure","disclosure",next(),"",true);}
   else if(op=="Ge"){require(stack.size()>1,"Unmatched Ge");stack.pop_back();}
-  else if(op=="Bx"||op=="El"){
+  else if(op=="Iu"){
+   S key=str(),value=next(),storage=next();stateName(key);stateName(value);
+   require(storage=="memory","Native scene requires memory state");
+   require(!states.count(key)&&states.size()<16,"Duplicate or excess state");
+   int id=states.size();states[key]=id;stateInit+=escaped(value)+",";
+  }else if(op=="Ib"||op=="Ig"){
+   S first=str(),second=next(),key=next(),value=next();stateName(value);
+   require(states.count(key),"Unknown UI state");
+   if(op=="Ib")node("button",first,second);
+   else node(first,second,"","",true);
+   bindings+="["+to_string(total)+"]={"+to_string(states[key])+","+(op=="Ib"?"1":"2")+","+escaped(value)+"},";
+  }else if(op=="Bx"||op=="El"){
    S tag=str(),cls=next();
    node(tag,cls,op=="El"?next():"","",op=="Bx");
   }else if(op=="Ui"||op=="Fd"){

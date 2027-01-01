@@ -37,4 +37,12 @@ try {
 Invoke-CheckedVay torch train "$out/train" "$out/model" 2 3 5 0.1
 Invoke-CheckedVay torch predict "$out/test" "$out/model" "$out/labels"
 if([BitConverter]::ToString([IO.File]::ReadAllBytes("$out/labels")) -ne '00-00-00-00-00-00-00-00-01-00-00-00-01-00-00-00'){throw 'Wrong labels'}
+$first=Invoke-CheckedVay retorch "$out/1.vlm" abc 12 0.7 8 42
+$second=Invoke-CheckedVay retorch "$out/1.vlm" abc 12 0.7 8 42
+if(($first -join ',') -ne ($second -join ',')){throw 'Seeded generation differs'}
+$single=Invoke-CheckedVay retorch "$out/1.vlm" abc 12
+$lines=@('abc','abc') | & $Tool retorch "$out/1.vlm" - 12
+if($LASTEXITCODE -or $lines.Count -ne 2 -or $lines[0] -ne $single -or $lines[1] -ne $single){throw 'Persistent prompts diverged'}
+& $Tool retorch "$out/1.vlm" abc 12 1 257
+if(!$LASTEXITCODE){throw 'Invalid top-k accepted'}
 "Compute passed in $out"

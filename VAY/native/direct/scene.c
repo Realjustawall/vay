@@ -136,6 +136,16 @@ static void label(Str s,int x,int y,int w,int h,int px,int weight,COLORREF c,int
  SelectObject(dc,old);
 }
 static int focusIndex;
+static Str choices[16]={/*choices*/};
+static struct {int key,mode;Str value;} linkState[N]={/*bindings*/};
+static int visibleNode(int i){
+ for(;i>0;i=n[i].parent)if(linkState[i].mode==2&&!eq(choices[linkState[i].key],linkState[i].value))return 0;
+ return 1;
+}
+static void choose(HWND hwnd,int i){
+ choices[linkState[i].key]=linkState[i].value;focusIndex=i;
+ if(hwnd)InvalidateRect(hwnd,NULL,FALSE);
+}
 /*widgets*/
 static int heights[N];
 static int measure(int i);
@@ -155,7 +165,7 @@ static int measure(int i){
  Str grid=prop(i,"grid-template-columns","");
  int columns=row?N:!strncmp(grid,"repeat(",7)?min(32,max(1,atoi(grid+7))):1;
  int rowMax=0,rows=0;
- for(int j=i+1;j<N;j++)if(n[j].parent==i&&!eq(prop(j,"position",""),"absolute")){
+ for(int j=i+1;j<N;j++)if(n[j].parent==i&&visibleNode(j)&&!eq(prop(j,"position",""),"absolute")){
   int a=height(j);rowMax=max(rowMax,a);count++;
   if(count%columns==0){sum+=rowMax;rows++;rowMax=0;}
  }
@@ -207,7 +217,11 @@ static void draw(int i,int x,int y,int w,int h){
  if(*tag==':')widgetDraw(i,x,y,w,h,ink,accent);
  else
 #endif
- if(eq(tag,"folder")){
+ if(linkState[i].mode==1){
+  n[i].hit=(RECT){x,y,x+w,y+h};
+  box(x,y,w,h,5,accent);label(n[i].title,x+12,y,w-24,h,16,600,RGB(255,255,255),0);
+  if(i==focusIndex)DrawFocusRect(dc,&n[i].hit);
+ }else if(eq(tag,"folder")){
   n[i].hit=(RECT){x,y,x+w,y+80};
   box(x,y,w,42,6,accent);
   label(n[i].title,x+16,y,w-32,42,17,600,RGB(255,255,255),0);
@@ -257,13 +271,13 @@ static void draw(int i,int x,int y,int w,int h){
  int padding=max(0,min(w/2,dim(i,"padding",w,0))),gap=max(0,min(1000,dim(i,"gap",w,8)));
  int flex=eq(prop(i,"display",""),"flex"),count=0;
  Str grid=prop(i,"grid-template-columns","");
- for(int j=i+1;j<N;j++)if(n[j].parent==i&&!eq(prop(j,"position",""),"absolute"))count++;
+ for(int j=i+1;j<N;j++)if(n[j].parent==i&&visibleNode(j)&&!eq(prop(j,"position",""),"absolute"))count++;
  int cols=flex?max(1,count):!strncmp(grid,"repeat(",7)?max(1,min(32,atoi(grid+7))):1;
  int avail=w-2*padding,cell=(avail-gap*(cols-1))/cols;
  int top=y+padding,col=0,rowH=0,overlaid=0;
  if(i==0&&eq(prop(i,"place-items",""),"center"))top=y+max(12,(h-height(i)+2*padding)/2);
  if(!i){limit=max(0,height(0)-H+24);scroll=min(scroll,limit);top-=scroll;}
- for(int j=i+1;j<N;j++)if(n[j].parent==i){
+ for(int j=i+1;j<N;j++)if(n[j].parent==i&&visibleNode(j)){
   if(!overlaid&&*prop(j,"z-index","")){overlay(i,x,y,w,h,radius);overlaid=1;}
   int ch=height(j),cw=dim(j,"width",cell,cell);
   if(eq(prop(j,"position",""),"absolute")){
@@ -347,7 +361,8 @@ static LRESULT CALLBACK proc(HWND hwnd,UINT m,WPARAM a,LPARAM b){
   if(slider){ReleaseCapture();return 0;}
 #endif
   POINT p={LOWORD(b),HIWORD(b)};
-  for(int i=1;i<N;i++)if(PtInRect(&n[i].hit,p)){
+  for(int i=1;i<N;i++)if(visibleNode(i)&&PtInRect(&n[i].hit,p)){
+   if(linkState[i].mode==1){choose(hwnd,i);return 0;}
 #ifdef FOLDERS
    if(eq(n[i].tag,"folder")){inspectFile(hwnd,i);return 0;}
 #endif
@@ -358,10 +373,11 @@ static LRESULT CALLBACK proc(HWND hwnd,UINT m,WPARAM a,LPARAM b){
 #endif
    break;}return 0;}
  case WM_KEYDOWN:
-  if(a==VK_TAB)for(int j=1;j<=N;j++){int i=(focusIndex+j)%N;if(eq(n[i].tag,"folder")||eq(n[i].tag,"checkbox")||eq(n[i].tag,"disclosure")||eq(n[i].tag,":switch")||eq(n[i].tag,":checklist")){focusIndex=i;break;}}
+  if(a==VK_TAB)for(int j=1;j<=N;j++){int i=(focusIndex+j)%N;if(!visibleNode(i))continue;if(linkState[i].mode==1||eq(n[i].tag,"folder")||eq(n[i].tag,"checkbox")||eq(n[i].tag,"disclosure")||eq(n[i].tag,":switch")||eq(n[i].tag,":checklist")){focusIndex=i;break;}}
 #ifdef FOLDERS
   if((a==VK_SPACE||a==VK_RETURN)&&focusIndex&&eq(n[focusIndex].tag,"folder")){inspectFile(hwnd,focusIndex);return 0;}
 #endif
+  if((a==VK_RETURN||a==VK_SPACE)&&focusIndex&&linkState[focusIndex].mode==1){choose(hwnd,focusIndex);return 0;}
   if(a==VK_SPACE&&focusIndex)n[focusIndex].on^=1;
   InvalidateRect(hwnd,NULL,FALSE);return 0;
  case WM_DESTROY:PostQuitMessage(0);return 0;
@@ -387,6 +403,14 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR line,int show){
    printf("%.3f ms/frame\n",1000.0*(end.QuadPart-start.QuadPart)/freq.QuadPart/50);
   }
   SelectObject(mem,old);DeleteObject(dest);DeleteDC(mem);ReleaseDC(NULL,screen);return 0;
+ }
+ if(!strcmp(line,"--state-test")){
+  for(int i=1;i<N;i++)if(linkState[i].mode==1){
+   choose(NULL,i);
+   for(int j=1;j<N;j++)if(linkState[j].mode==2&&visibleNode(j))
+    for(int k=j+1;k<N;k++)if(n[k].parent==j)printf("%s %s\n",n[i].cls,n[k].title);
+  }
+  return 0;
  }
  if(!strcmp(line,"--smoke")){
 #ifdef FOLDERS
