@@ -160,11 +160,35 @@ static S json(const S& value){
 #include "image.inc"
 #include "planner.inc"
 #include "android.inc"
+// Optional package beside the compiler. Only the native training executable is launched.
+static int torchCommand(int argc,wchar_t** argv){
+ require((argc==9&&!wcscmp(argv[2],L"train"))||(argc==6&&!wcscmp(argv[2],L"predict")),
+         "Usage: vay torch train DATA MODEL CLASSES BATCH EPOCHS RATE | vay torch predict DATA MODEL LABELS");
+ wchar_t path[32768];
+ DWORD n=GetModuleFileNameW(nullptr,path,32768);
+ require(n&&n<32768,"Cannot locate VAY");
+ wstring exe(path);
+ exe.resize(exe.find_last_of(L"\\/")+1);
+ exe+=L"vaytorch.exe";
+ vector<wstring> args={L"vaytorch.exe"};
+ for(int i=2;i<argc;i++){
+  wstring arg(argv[i]);
+  require(!arg.empty()&&arg.find_first_of(L"\"\r\n")==wstring::npos&&arg.back()!=L'\\',"Invalid argument");
+  args.push_back(L"\""+arg+L"\"");
+ }
+ vector<const wchar_t*> raw;
+ for(auto& arg:args)raw.push_back(arg.c_str());
+ raw.push_back(nullptr);
+ auto status=_wspawnv(_P_WAIT,exe.c_str(),raw.data());
+ require(status!=-1,"Install vaytorch.exe beside vay.exe");
+ return int(status);
+}
 int wmain(int argc,wchar_t** argv){
  Compiler c;
  bool report=argc==3&&!wcscmp(argv[1],L"diagnose");
  const char* phase="input";
  try {
+  if(argc>=2&&!wcscmp(argv[1],L"torch"))return torchCommand(argc,argv);
   if(argc>=2&&!wcscmp(argv[1],L"android"))return androidCommand(argc,argv);
   if(argc==3&&!wcscmp(argv[1],L"plan-memory"))return arena::plan(argv[2]);
   if(argc==2&&!wcscmp(argv[1],L"vocabulary")){codec::vocabulary();return 0;}
