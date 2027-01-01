@@ -1,3 +1,32 @@
+<p align="center"><img src="assets/vay-banner.svg" alt="VAY — Build, Explore, Measure" width="100%"></p>
+
+# VAY
+
+VAY is a programming language with a browser-based toolchain and experimental native compilers, UI tools and machine-learning components. This repository contains the source, examples, tests and benchmark records.
+
+[Getting started](#build-and-run-an-application) · [Language reference](docs/REFERENCE.md) · [Native experiments](native/hyper/README.md) · [VayTorch and VayRetorch](native/torch/README.md) · [Project status](STATUS.md)
+
+## Current status
+
+- The browser toolchain is documented below. Node.js and npm are required for that workflow.
+- Native Windows form compilation, Linux and Android form targets are experimental. Platform support and feature coverage vary. Fourteen legacy examples were unsupported in the recorded native checkpoint.
+- VayTorch currently trains float32 linear classifiers. General autograd, deep networks and GPU training remain unfinished.
+- VayRetorch runs compatible GGUF models through an external llama.cpp server and provides experimental memory settings. ONNX, SafeTensors and NPZ support is limited to the documented classifier workflow.
+
+## Measured examples
+
+These measurements describe the recorded workloads and hardware, rather than a guarantee for other programs or models.
+
+| Workload | Recorded result | Scope |
+| --- | --- | --- |
+| Windows form compilation | 8.03 ms direct vs 172.30 ms assisted | Calculator workload, Windows x64, medians |
+| Digits classifier training | 2.00 ms native vs 73.99 ms PyTorch eager | One CPU thread, identical labels on 360 test samples |
+| Bonsai 27B inference | 1.00 GB peak process working set vs 5.38–5.91 GB | Two 64-token tests on an RTX 4050 Laptop. Private memory fell about 22%, VRAM about 2–4% |
+
+[Native benchmark methodology and limitations](native/hyper/README.md) · [Training and inference methodology](native/torch/README.md) · [Raw evidence](native/torch/evidence/)
+
+## Existing documentation
+
 # VAY 0.23.0 compiler source
 
 VAY compiles `.vay` programs to browser applications and packages them with native Windows or Android hosts. It also supports binary `.vayb` and model-token representations of the same program.
