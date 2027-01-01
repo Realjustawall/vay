@@ -1,7 +1,7 @@
  S nodes,rules,frames;
  vector<int> stack{0};
  int total=0;
- bool visual=false,widgets=false;
+ bool visual=false,widgets=false,folders=false;
  void node(S kind,S cls,S title="",S data="",bool group=false){
   require(stack.size()<=24&&total<256,"Scene limit exceeded");
   nodes+="{"+to_string(stack.back())+","+escaped(kind)+","+escaped(cls)+","+escaped(title)+","+escaped(data)+"},\n";
@@ -47,6 +47,9 @@
    bool dark=appearance==2;
    S style=S("background:")+palette[p][dark?4:3]+";accent-color:"+palette[p][dark?2:1]+";color:"+(dark?"#f1f3fa":"#242731")+";padding:"+to_string(24+layout*3)+"px;gap:"+to_string(10+density*4)+"px";
    rules+="{\"@\",\"\","+escaped(style)+"},\n";
+  }else if(op=="Fb"){
+   S title=str();require(!title.empty(),"Expected file explorer label");
+   folders=true;node("folder","folder",title,"Browse, search and preview files");
   }else if(op=="Hd"||op=="Hi"){
    if(op=="Hi"){number();expect(',');}
    S title=str(),detail=next();node("heading","heading",title,detail);

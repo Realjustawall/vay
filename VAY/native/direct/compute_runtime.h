@@ -13,6 +13,7 @@ static char** av;
 void v_check(bool b){if(!b)throw std::runtime_error("Invalid input or dimensions");}
 int v_size(double n){v_check(n>=0&&n<=268435456&&n==std::floor(n));return int(n);}
 const char* arg(int i){v_check(i>0&&i<ac);return av[i];}
+int v_argc(){return ac-1;}
 int v_arg(int i){char* end;auto a=arg(i);errno=0;auto n=strtol(a,&end,10);v_check(!errno&&end!=a&&!*end&&n>=0&&n<=2147483647);return n;}
 int v_len(const Buf& x){return int(x.size());}
 double v_exp(double x){return std::exp(x);}
@@ -52,4 +53,12 @@ int v_i8(const Buf& a,int byte){
  v_check(byte>=0&&size_t(byte)<a.size()*4);
  int x=reinterpret_cast<const unsigned char*>(a.data())[byte];
  return x<128?x:x-256;
+}
+
+void v_resize(Buf& a,double n){a.resize(v_size(n));}
+
+unsigned v_checksum(const Buf& a){
+ unsigned h=2166136261u;
+ for(size_t i=0;i<a.size()*4;++i)h=(h^reinterpret_cast<const unsigned char*>(a.data())[i])*16777619u;
+ return h;
 }

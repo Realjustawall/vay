@@ -27,4 +27,4 @@ Compute is a separate source grammar starting with `Compute`. Use `vay compute p
 
 [Model formats and limitations](native/torch/README.md) · [Verification](STATUS.md) · [Examples](examples/)
 
-The earlier classifier and server benchmark numbers are historical. Accelerator training, general autograd and resuming optimizer state are not available in this CPU implementation.
+The earlier classifier and server benchmark numbers are historical. Accelerator training, general autograd and legacy checkpoint import are not available in this CPU implementation.

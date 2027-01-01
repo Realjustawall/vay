@@ -12,6 +12,14 @@ foreach($run in 1,2){
     if($loss.Count -ne 20 -or !([double]$loss[-1] -lt [double]$loss[0])){throw 'Loss did not fall'}
 }
 if((Get-FileHash "$out/1.vlm").Hash -ne (Get-FileHash "$out/2.vlm").Hash){throw 'Seed mismatch'}
+Invoke-CheckedVay torch text "$out/corpus" "$out/a.vlm" 40 2 16 7 4 "$out/a.state" | Out-Null
+Invoke-CheckedVay torch text "$out/corpus" "$out/b.vlm" 40 2 16 13 4 "$out/b.state" "$out/a.state" | Out-Null
+if((Get-FileHash "$out/1.vlm").Hash -ne (Get-FileHash "$out/b.vlm").Hash){throw 'Resume mismatch'}
+& $Tool torch text "$out/corpus" "$out/bad.vlm" 40 2 16 1 8 "$out/bad.state" "$out/a.state"
+if(!$LASTEXITCODE){throw 'Batch mismatch accepted'}
+[IO.File]::WriteAllText("$out/changed",('12345'*500))
+& $Tool torch text "$out/changed" "$out/rejected.vlm" 40 2 16 1 4 "$out/rejected.state" "$out/a.state"
+if(!$LASTEXITCODE -or (Test-Path "$out/rejected.vlm")){throw 'Different corpus accepted'}
 $result=Invoke-CheckedVay retorch "$out/1.vlm" abc 24
 if($result.Length -ne 24){throw 'Context rollover failed'}
 & $Tool torch text "$out/corpus" "$out/bad.vlm" 13 1 8 1 1

@@ -1,3 +1,25 @@
+# Migration to native execution: release blocked
+
+Baseline: VAY 53cedba and VayTorch 26ffa71. Windows x64: 13/25 top-level examples passed source checks, byte-for-byte binary and token round trips, executable build and smoke execution. The native migration gate fails on 12 examples. Keep main unchanged.
+
+| First rejection | Examples |
+| --- | --- |
+| Ln | abnama, capacity-fa, fieldwork, watchtower |
+| N in scene | control-room |
+| Tb | data-desk |
+| E | ledger |
+| Ty | relay |
+| Q | review-workspace |
+| Ms | signal-room |
+| Db | stock-ledger |
+| Fn | vm-workbench |
+
+Passing examples do not establish user interaction or API parity. P/S/L implements one standalone task list on Windows with per-user registry storage. Its smoke check exercises add, edit, toggle, remove and limits without touching the registry. Existing browser storage is not imported. Fb uses the Windows shell file picker, search and installed preview handlers. The COM smoke check configures the picker without asking for files. This does not establish parity with the original folder navigation, paging and preview UI.
+
+Other open checks include web output, CLI compatibility, persisted user data, model-token semantics, Android and Linux, previous accelerator and array APIs, mapped inference and old optimizer checkpoints. The native gate is necessary but insufficient for release.
+
+Compute resume: 7 updates plus 13 resumed updates produced the same VLM1 bytes as 20 uninterrupted updates on a repeating fixture. Different batch sizes and a changed corpus of the same length were rejected. This covers the new CPU trainer only.
+
 # Native Compute verification on Windows x64
 
 The direct compiler suite passed with libwebpdecoder.a beside the compiler. test-compute.ps1 passed classifier prediction with a partial batch, deterministic duplicate training, declining training loss on repeating bytes, context rollover and rejection of malformed model and invalid width.

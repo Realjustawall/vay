@@ -23,6 +23,7 @@ static S escaped(const S& text){
 struct Compiler {
  int workers=0;
  bool network=false;
+ int taskList=-1,taskInput=-1;bool taskView=false;
  static bool kernel(const S& op){
  #define KERNEL(name) if(op==#name)return true;
  #include "kernels.def"
@@ -85,7 +86,19 @@ struct Compiler {
    instruction=pos;size_t start=pos;while(isalpha((unsigned char)src[pos]))++pos;
    S op=src.substr(start,pos-start);expect('{');
    require(!workers,"A reduction must be the only instruction");
-   if(kernel(op)){
+   if(op=="P"||op=="S"||op=="L"){
+    require(!visual||taskList>=0||taskInput>=0,"Cannot mix scene and list");
+    require(!taskView&&program.empty()&&!workers&&regs==count-1,"Unexpected task instruction");
+    visual=true;
+    if(op=="P"){require(taskList<0,"Duplicate list");taskList=regs++;}
+    else if(op=="S"){require(taskInput<0,"Duplicate input");taskInput=regs++;}
+    else {
+     require(taskList>=0&&taskInput>=0&&number()==taskList,"Expected list register");
+     expect(',');require(number()==taskInput,"Expected string register");taskView=true;
+    }
+   }
+   else if(taskList>=0||taskInput>=0)throw runtime_error("Unsupported mixed task view");
+   else if(kernel(op)){
     require(count==1,"Kernel must start program");
     S type=str();expect(',');S operation=str();expect(',');S transport=str();expect(',');workers=number();
     require(type=="i32"&&operation=="sum","Expected i32 sum");
@@ -122,15 +135,17 @@ struct Compiler {
    }else throw runtime_error("Unsupported native instruction: "+op);
    expect('}');
   }
+  require(taskView||(taskList<0&&taskInput<0),"Missing task view");
   if(surface)finishSurface();
   require(!analytics||(records&&cards&&ledger),"Dashboard requires sample, kpi and ledger");
   require(!nesting&&(!canvasMode||!layers.empty()),"Invalid canvas");require(stack.size()==1,"Unclosed group");require(count>0,"Empty program");
  }
  S emit(){
+  if(taskView)return taskRuntime;
   if(surface)return surfaceCode();
   if(analytics){S out=analyticsRuntime;out.replace(out.find("/*parts*/"),9,parts);return out;}
   if(canvasMode)return canvasSource();
-  if(visual){S out=scene;out.replace(out.find("/*widgets*/"),11,widgets?widgetCode:"");if(widgets)out="#define WIDGETS 1\n"+out;out.replace(out.find("/*frames*/"),10,frames);out.replace(out.find("/*nodes*/"),9,nodes);out.replace(out.find("/*rules*/"),9,rules);return out;}
+  if(visual){S out=scene;if(folders){out.replace(out.find("/*folder*/"),10,folderCode);out="#define FOLDERS 1\n"+out;}out.replace(out.find("/*widgets*/"),11,widgets?widgetCode:"");if(widgets)out="#define WIDGETS 1\n"+out;out.replace(out.find("/*frames*/"),10,frames);out.replace(out.find("/*nodes*/"),9,nodes);out.replace(out.find("/*rules*/"),9,rules);return out;}
   return reference();
  }
 };
@@ -270,12 +285,12 @@ int wmain(int argc,wchar_t** argv){
    else if(direct)obj.write(runtimeObject,sizeof runtimeObject);
    WCHAR location[MAX_PATH]={};GetModuleFileNameW(NULL,location,MAX_PATH);
    wstring lib=wstring(location).substr(0,wstring(location).find_last_of(L"\\/")+1)+L"libwebpdecoder.a";
-   auto status=debug?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-O0",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):native?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0);
+   auto status=debug?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-O0",in.c_str(),L"-o",out.c_str(),(wchar_t*)0):native?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):c.workers?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-municode",L"-O3",L"-s",in.c_str(),L"-o",out.c_str(),c.network?L"-lwinhttp":L"-lkernel32",(wchar_t*)0):direct?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"assembler",in.c_str(),L"-x",L"none",quote(obj.name).c_str(),L"-o",out.c_str(),L"-s",L"-mwindows",L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",(wchar_t*)0):(c.surface||c.analytics||c.canvasMode)?_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c++",L"-std=c++17",L"-fno-exceptions",L"-fno-rtti",c.webp?L"-Oz":L"-Os",c.webp?L"-Wl,--gc-sections":L"-fno-ident",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-x",L"none",c.webp?quote(lib).c_str():L"-lkernel32",L"-lgdiplus",L"-lole32",L"-lmfuuid",L"-lstrmiids",L"-lcomctl32",L"-luuid",L"-lcomdlg32",L"-lshell32",L"-lgdi32",L"-static",L"-lstdc++",(wchar_t*)0):_wspawnl(_P_WAIT,GCC_PATH,L"gcc",L"-x",L"c",L"-std=c11",L"-Os",L"-s",L"-mwindows",in.c_str(),L"-o",out.c_str(),L"-lgdi32",L"-lcomdlg32",L"-lcomctl32",L"-lshell32",L"-lole32",L"-luuid",(wchar_t*)0);
    require(status==0,"GCC build failed");c.attach(argv[2],stage.name);inspect(stage.name);
    require(MoveFileW(stage.name,dest.c_str()),"Cannot publish executable");
   }
   if(report){
-   printf("{\"version\":1,\"ok\":true,\"backend\":\"%s\",\"instructions\":%d,\"registers\":%d,\"rows\":[",c.workers?"reduce-win64":c.surface?"surface-cpp":c.analytics?"analytics-cpp":c.canvasMode?"canvas-cpp":c.visual?"scene-c":"win64-asm",c.count,c.regs);
+   printf("{\"version\":1,\"ok\":true,\"backend\":\"%s\",\"instructions\":%d,\"registers\":%d,\"rows\":[",c.workers?"reduce-win64":c.surface?"surface-cpp":c.analytics?"analytics-cpp":c.canvasMode?"canvas-cpp":c.taskView?"tasks-win32":c.visual?"scene-c":"win64-asm",c.count,c.regs);
    for(size_t i=0;i<c.program.size();i++)printf("%s%zu",i?",":"",c.program[i].source);
    puts("]}");return 0;
   }

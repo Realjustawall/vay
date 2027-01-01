@@ -1,5 +1,8 @@
 #define UNICODE
 #include <windows.h>
+#ifdef FOLDERS
+#include <shobjidl.h>
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -146,7 +149,7 @@ static int measure(int i){
  if(*t==':')return min(32768,max(1,dim(i,"height",H,widgetHeight(i))));
 #endif
  int def=eq(t,"bars")?240:eq(t,"hero")?120:eq(t,"progress")?100:dim(i,"font-size",H,16)+14;
- if(eq(t,"heading")||eq(t,"notice"))return 86;
+ if(eq(t,"folder")||eq(t,"heading")||eq(t,"notice"))return 86;
  if(eq(t,"disclosure")&&!n[i].on)return 42;
  int row=eq(prop(i,"display",""),"flex"),sum=0,count=0;
  Str grid=prop(i,"grid-template-columns","");
@@ -161,6 +164,7 @@ static int measure(int i){
  return min(32768,max(1,dim(i,"height",H,def)))+(eq(t,"disclosure")?42:0);
 }
 /*effects*/
+/*folder*/
 static void draw(int i,int x,int y,int w,int h){
  if(w<=0||h<=0||w>65536||h>65536||eq(prop(i,"opacity","1"),"0"))return;
  Str transform=prop(i,"transform","");
@@ -203,7 +207,12 @@ static void draw(int i,int x,int y,int w,int h){
  if(*tag==':')widgetDraw(i,x,y,w,h,ink,accent);
  else
 #endif
- if(eq(tag,"heading")||eq(tag,"notice")){
+ if(eq(tag,"folder")){
+  n[i].hit=(RECT){x,y,x+w,y+80};
+  box(x,y,w,42,6,accent);
+  label(n[i].title,x+16,y,w-32,42,17,600,RGB(255,255,255),0);
+  label(n[i].value,x,y+46,w,32,15,400,ink,0);
+ }else if(eq(tag,"heading")||eq(tag,"notice")){
   int head=eq(tag,"heading");
   box(x,y+6,5,66,2,!head&&eq(n[i].cls,"2")?RGB(238,154,71):accent);
   label(n[i].title,x+20,y,w-24,43,head?28:20,600,ink,0);
@@ -339,6 +348,9 @@ static LRESULT CALLBACK proc(HWND hwnd,UINT m,WPARAM a,LPARAM b){
 #endif
   POINT p={LOWORD(b),HIWORD(b)};
   for(int i=1;i<N;i++)if(PtInRect(&n[i].hit,p)){
+#ifdef FOLDERS
+   if(eq(n[i].tag,"folder")){inspectFile(hwnd,i);return 0;}
+#endif
 #ifdef WIDGETS
    activate(hwnd,i,p);
 #else
@@ -346,7 +358,10 @@ static LRESULT CALLBACK proc(HWND hwnd,UINT m,WPARAM a,LPARAM b){
 #endif
    break;}return 0;}
  case WM_KEYDOWN:
-  if(a==VK_TAB)for(int j=1;j<=N;j++){int i=(focusIndex+j)%N;if(eq(n[i].tag,"checkbox")||eq(n[i].tag,"disclosure")||eq(n[i].tag,":switch")||eq(n[i].tag,":checklist")){focusIndex=i;break;}}
+  if(a==VK_TAB)for(int j=1;j<=N;j++){int i=(focusIndex+j)%N;if(eq(n[i].tag,"folder")||eq(n[i].tag,"checkbox")||eq(n[i].tag,"disclosure")||eq(n[i].tag,":switch")||eq(n[i].tag,":checklist")){focusIndex=i;break;}}
+#ifdef FOLDERS
+  if((a==VK_SPACE||a==VK_RETURN)&&focusIndex&&eq(n[focusIndex].tag,"folder")){inspectFile(hwnd,focusIndex);return 0;}
+#endif
   if(a==VK_SPACE&&focusIndex)n[focusIndex].on^=1;
   InvalidateRect(hwnd,NULL,FALSE);return 0;
  case WM_DESTROY:PostQuitMessage(0);return 0;
@@ -374,6 +389,9 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE prev,LPSTR line,int show){
   SelectObject(mem,old);DeleteObject(dest);DeleteDC(mem);ReleaseDC(NULL,screen);return 0;
  }
  if(!strcmp(line,"--smoke")){
+#ifdef FOLDERS
+  if(FAILED(browseLocal(NULL,0,1)))return 8;
+#endif
   HDC screen=GetDC(NULL);
   for(int t=0;t<2;t++){
    scroll=0;W=t?520:1120;H=800;unsigned base=render(screen,1);if(!base)return 2;
